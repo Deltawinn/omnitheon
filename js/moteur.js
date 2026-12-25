@@ -305,7 +305,7 @@ export function cibles(s, k, c, i) {     // colonnes et lignes que ce guerrier p
 }
 export const peutAttaquer = (s, k, c, i) => { const x = s.j[k].front[c]; if (!x || !x.pret || x.stun || x.statue || x.dort || x.repue || (i != null && !V(x).att[i])) return false; if (!x.fait) return i == null || coutAtt(s, k, c, i) <= dispo(s.j[k]); return !!x.bis && !i; };
 function frapper(s, k, c, i, cc, li, o = {}) {
-  const adv = 1 - k, j = s.j[k], a = s.j[adv], x = j.front[c], bis = x.bis && x.fait; if (!o.gratuit && !bis) payer(s, k, coutAtt(s, k, c, i)); x.fait++; x.fait0 = 1; if (bis) x.bis = 0; else if (E(x, 'tyr', 3) && !o.gratuit) x.bis = 1;
+  const adv = 1 - k, j = s.j[k], a = s.j[adv], x = j.front[c], bis = x.bis && x.fait; if (!o.gratuit && !bis) payer(s, k, coutAtt(s, k, c, i)); x.fait++; x.fait0 = 1; if (x.rab && !bis) { x.rab = 0; x.fait = 0; } if (bis) x.bis = 0; else if (E(x, 'tyr', 3) && !o.gratuit) x.bis = 1;
   ev(s, 'attaque', { k, u: x.u, c, cc, l: li, nom: V(x).att[i][0], fort: forte(x, i) });
   const ca = eqs(x, 'casque-de-pluton'), casq = ca && ca.e > 1 && !ca.f, ig = eqs(x, 'tyrfing')?.e > 1 || casq || (E(x, 'tyr', 2) && fureur(s, k, x)), dir = (E(x, 'kuntur', 1) && forte(x, i)) || (j.aile === s.tour && x.n !== 'kuntur');
   if (E(x, 'apophis', 2)) { dit(s, x, 2); vider(s, adv, 2); } if (E(x, 'harpie', 1)) gagner(s, k, vider(s, adv, 1)); if (E(x, 'pegase', 1) && !s.once['mu' + x.u]) { s.once['mu' + x.u] = 1; dit(s, x, 1); pioche(s, k, 2); }
@@ -408,7 +408,7 @@ function ultime(s, k, c) {
   const adv = 1 - k, j = s.j[k], W = s.j[adv], x = j.front[c], m = mul(x), by = { k, x }; payer(s, k, 6); x.fait++; x.fait0 = 1; if (V(x).r !== 5) s.once['ul' + x.u] = 1; ev(s, 'ultime', { u: x.u, k, n: x.n, e: x.e, nom: V(x).ult[0] });
   const val = y => vaut(s, y), viser = (q, f = val) => unPerso(s, k, ultCibles(s, k, x), q, f, { an: 1 });
   switch (x.n) {
-    case 'bennu': for (const y of j.front) if (y && y !== x) { y.fait = 0; } ev(s, 'elan', { k }); break;
+    case 'bennu': for (const y of j.front) if (y && y !== x) { if (y.fait) y.fait = 0; else y.rab = 1; } ev(s, 'elan', { k }); break;
     case 'ammit': { const t = viser('Quel cœur dévorer ?', y => y.pv + val(y)), n = t.x.pv; mort(s, t, by, { ban: 1, force: 1 }); soinLp(s, k, n); break; }
     case 'sphinx': { const n = W.main.length, f = W.front.filter(y => y && !y.imm && !y.statue).length, r = choix(s, adv, { genre: 'bouton', q: 'La Dernière Question du Sphinx', o: ['d', 'i'], t: ['Défausser toute ta main', 'Tes guerriers sont immobilisés'] }, v => v === 'd' ? -n * 90 : -f * 260); if (r === 'd') while (W.main.length) { const c = W.main.pop(); W.def.push(nue(c)); ev(s, 'defausse', { k: adv, u: c.u, n: c.n, e: c.e }); } else for (const y of W.front) if (y) immo(s, y, 1); break; }
     case 'apophis': vider(s, adv, 99); W.moitie = 1; break;
@@ -481,7 +481,7 @@ function pouvoir(s, k) {
     case 'susanoo': a[t.l][t.c] = null; ev(s, 'part', { u, k: adv }); quitter(s, adv, x); enMainDe(s, adv, x); if (t.l === 'front' && a.back[t.c]) s.att.push({ k: adv, c: t.c }); break; case 'tsukuyomi': case 'lemure': a.malus = 200 * g; ev(s, 'gel', { k: adv }); break;
     case 'huginn': pioche(s, k, 2); break; case 'draugr': reprendre(s, k, c => perso(c.n) && D[c.n].et <= 3, 'Qui reprendre ?'); break; case 'sleipnir': unRoyaume(s, k); for (const y of F) if (natif(s, k, y)) y.elan += 200; break; case 'fafnir': reprendre(s, k, c => typ(c) === 'Artefact', 'Quel Artefact reprendre ?'); break; case 'fenrir': tousPerd(s, adv, 100 * g, by); break;
     case 'jormungandr': immo(s, x, 1); break; case 'bodvar-bjarki': for (const y of F) { y.elan += 400; perdre(s, y.u, 100, null); } break; case 'hervor': chercher(s, k, c => typ(c) === 'Artefact', 'Prends un Artefact dans ton deck'); break; case 'brynhild': reprendreDernier(s, k); reprendreDernier(s, k); break; case 'sigurd': j.piege.push(cc); break;
-    case 'tyr': x.fait = x.fait ? 0 : -1; ev(s, 'garde', { u }); break; case 'la-louve': soin(s, k, x, 300); break; case 'harpie': gagner(s, k, vider(s, adv, 2)); break; case 'pegase': soin(s, k, x, t.l === 'front' && t.c === 1 ? 600 : 300); break; case 'meduse': immo(s, x, 2); break; case 'cerbere': tousPerd(s, adv, 100 * g, by, 'front'); break;
+    case 'tyr': if (x.fait) x.fait = 0; else x.rab = 1; ev(s, 'garde', { u }); break; case 'la-louve': soin(s, k, x, 300); break; case 'harpie': gagner(s, k, vider(s, adv, 2)); break; case 'pegase': soin(s, k, x, t.l === 'front' && t.c === 1 ? 600 : 300); break; case 'meduse': immo(s, x, 2); break; case 'cerbere': tousPerd(s, adv, 100 * g, by, 'front'); break;
     case 'camille': j.caval = 1; ev(s, 'elan', { k }); break; case 'enee': { const n = j.main.length; while (j.main.length) { const c = j.main.pop(); j.def.push(nue(c)); ev(s, 'defausse', { k, u: c.u, n: c.n, e: c.e }); } pioche(s, k, n + 2); break; } case 'romulus': { const c = uneCarte(s, k, j.main.filter(c => perso(c.n) && D[c.n].et <= 3), 'Qui poser sans rien payer ?', valC, { zone: 'main', an: 1 }), f = uneCase(s, k, `Où poser ${D[c.n].nom} ?`, c.n); enMain(s, k, c.u); surCase(s, k, c, ...f); break; }
     case 'hercule': x.elan += 500 * g; ev(s, 'garde', { u }); break; case 'mercure': reprendre(s, k, c => perso(c.n), 'Qui reprendre ?'); break; case 'pluton': LP(Math.min(300 * g, 100 * g * a.def.filter(c => perso(c.n)).length)); break;
   }
@@ -506,7 +506,7 @@ function avant(s, k) {                    // ce qu'un Gardien fait avant le prem
 function debut(s) {
   const k = s.actif, j = s.j[k], adv = 1 - k, a = s.j[adv]; if (j.avant) avant(s, k); s.tour++; j.tours++; s.chutes = 0; if (s.verrou) s.verrou--; j.ferv = Math.min(7, j.tours); if (j.moitie) { j.ferv = Math.floor(j.ferv / 2); j.moitie = 0; }
   j.dej = {}; j.bar = j.retour = j.tenir = j.porte = j.parade = j.triomphe = j.caval = j.feu = j.libre = j.perdu = 0; a.perdu = 0;
-  for (const x of pers(s, k)) { if (E(x, 'hikoboshi', 2) && !x.fait && x.pret) x.f++; x.m = x.ill = x.garde = x.brume = x.fait = x.fait0 = x.bo = x.bis = 0; x.m2 = 1; x.pret = true; for (const q of x.eq) q.vu = 0; } for (const x of pers(s, adv)) { x.fauche = 0; for (const q of x.eq) q.vu = 0; }
+  for (const x of pers(s, k)) { if (E(x, 'hikoboshi', 2) && !x.fait && x.pret) x.f++; x.m = x.ill = x.garde = x.brume = x.fait = x.fait0 = x.bo = x.bis = x.rab = 0; x.m2 = 1; x.pret = true; for (const q of x.eq) q.vu = 0; } for (const x of pers(s, adv)) { x.fauche = 0; for (const q of x.eq) q.vu = 0; }
   ev(s, 'tour', { k }); if (s.tc?.n === 'titicaca') gagner(s, k, s.tc.e > 1 && s.tc.k === k ? 2 : 1);
   for (const z of s.dif.filter(z => z.k === k && z.tour <= s.tour)) { s.dif.splice(s.dif.indexOf(z), 1); const x = z.x;
     if (z.t === 'raiju') { const f = uneCase(s, k, 'Où Raiju retombe-t-il ?', 'raiju'); if (!f) { j.def.push(nue(x)); continue; } j[f[0]][f[1]] = x; x.pret = true; x.fait = 0; ev(s, 'pose', { k, u: x.u, l: f[0], c: f[1], foudre: 1 }); for (const l of ['back', 'front']) if (a[l][f[1]]) perdre(s, a[l][f[1]].u, 1000, { k, x }); }
@@ -526,7 +526,7 @@ function debut(s) {
 }
 function finTour(s) {
   const k = s.actif, j = s.j[k]; { const x = q_(s, k, 'amaru', 1); if (x) { if (!x.fait0) gagner(s, k, 1); if (E(x, 'amaru', 2) && soleil(s, k)) { dit(s, x, 2); tousPerd(s, 1 - k, 100, { k, x }, 'front'); } } }
-  for (const x of pers(s, k)) { x.imm = 0; if (x.stun > 0 && !--x.stun) x.imm = 1; if (x.dort > 0 && !--x.dort) x.imm = 1; if (x.repue > 0) x.repue--; if (x.lie > 0 && !--x.lie) { const g = x.eq.find(q => q.n === 'gleipnir'); if (g) { x.eq = x.eq.filter(q => q !== g); s.j[1 - k].def.push(nue(g)); } } x.elan = 0; x.fauche = 0; if (x.der && x.der < s.tour) { x.der = 0; const t = ou(s, x.u); mort(s, t, null, { force: 1 }); } }
+  for (const x of pers(s, k)) { x.imm = 0; if (x.stun > 0 && !--x.stun) x.imm = 1; if (x.dort > 0 && !--x.dort) x.imm = 1; if (x.repue > 0) x.repue--; if (x.lie > 0 && !--x.lie) { const g = x.eq.find(q => q.n === 'gleipnir'); if (g) { x.eq = x.eq.filter(q => q !== g); s.j[1 - k].def.push(nue(g)); } } x.elan = 0; x.mal = 0; x.fauche = 0; if (x.der && x.der < s.tour) { x.der = 0; const t = ou(s, x.u); mort(s, t, null, { force: 1 }); } }
   j.malus = 0; j.libre = 0; if (j.fimbT && !--j.fimbT) j.fimb = 0; j.res = Math.max(j.res, Math.min(plafond(s, k), j.res + j.ferv)); j.ferv = 0; j.main = j.main.map(c => c.rt === s.tour ? nue(c) : c); s.actif = 1 - k; releves(s); if (s.fini == null) debut(s);
 }
 function releves(s) {                     // un guerrier est tombé : son soutien peut avancer

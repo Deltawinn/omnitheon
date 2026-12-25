@@ -48,4 +48,4 @@ function apres(dons, c, encore) { if (dons.monte || (c.mode === 'arene' && P.G.a
 
 window.__A = A; Object.assign(A, { aller, horloge, combattre, ouvrir, apres, reprendre }); relier(A);
 addEventListener('pointerdown', reveiller, { passive: true }); addEventListener('touchend', reveiller, { passive: true }); document.addEventListener('visibilitychange', () => { if (document.hidden) ambiance(null); }); document.addEventListener('contextmenu', e => e.preventDefault()); document.addEventListener('gesturestart', e => e.preventDefault());
-couper(!P.G.reg.son); musique(P.G.reg.musique); P.jour(); taille(true); document.fonts?.ready.then(() => { }); if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
+couper(!P.G.reg.son); musique(P.G.reg.musique); P.jour(); taille(true); try { if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { }); } catch { }
