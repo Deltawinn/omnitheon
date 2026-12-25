@@ -8,6 +8,9 @@ Bêta 4, 25 décembre 2026 : le premier set, Éclipse Divine, jouable en entier 
 
 - Combattre sur le nouveau plateau avec les 100 cartes, leurs effets, leurs éveils, les 60 Gardiens et les 44 Constellations.
 - Apprendre avec Mercure à la première ouverture : un combat guidé, la visite du temple, puis des leçons à revoir dans Réglages, Tutoriel.
+- Monter dans l'Arène : six grades (Bois, Bronze, Argent, Or, Marbre, Céleste), cinq sous-rangs chacun, une récompense à chaque pas, 60 secondes par tour.
+- Jouer un Duel : 20 cartes, 1 000 points de vie, six tours chacun, 30 secondes par tour. Dix éclats forment un sceau.
+- Faire grandir son temple sur quinze niveaux.
 - S'entraîner contre cinq adversaires, en trois difficultés, jouer les cinq Ateliers et l'Arène avec ses six rangs.
 - Ouvrir les sceaux de Thor, Sekhmet et Pluton, ranger ses cartes dans le Codex, les éveiller, les enchanter.
 - Composer ses decks de 40 cartes et leur donner le nom qu'on veut.

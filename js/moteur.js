@@ -489,8 +489,9 @@ function pouvoir(s, k) {
 
 // ------------------------------------------------------------ déroulement
 // joueurs : { g, ge, deck: [[id, éveil], …], lp, auto }
-export function nouvelle({ graine = 1, joueurs, premier = 0, terr = 'a' }) {
-  const s = { g: graine | 0, tour: 0, actif: premier, premier, terr, tc: null, verrou: 0, j: [], att: [], dif: [], once: {}, fini: null, auto: joueurs.map(d => d.auto ? 1 : 0), log: null, ch: null, ci: 0 }; let u = 10;
+// avance : Ferveur en plus dès le premier tour ; limite : nombre de tours, puis celui qui a le plus de points de vie gagne (le Duel)
+export function nouvelle({ graine = 1, joueurs, premier = 0, terr = 'a', avance = 0, limite = 0 }) {
+  const s = { g: graine | 0, tour: 0, actif: premier, premier, terr, tc: null, verrou: 0, j: [], att: [], dif: [], once: {}, fini: null, auto: joueurs.map(d => d.auto ? 1 : 0), log: null, ch: null, ci: 0, av: avance, lim: limite }; let u = 10;
   for (const [i, d] of joueurs.entries()) {
     const gv = D[d.g].v[Math.min(d.ge || 0, D[d.g].v.length - 1)], j = { gn: d.g, ge: d.ge || 0, gp: gv.r === 5 ? 1 : 0, lp: 0, lpmax: 0, ferv: 0, res: 0, tours: 0, pouv: gv.gar[4], main: [], deck: [], def: [], tart: [], front: [null, null, null], back: [null, null, null], dej: {}, bat: [0, 0, 0], trap: [], piege: [], perdu: 0, ob: 0, fil: 0, cent: 0, liens: {} };
     s.j.push(j); j.lp = j.lpmax = (d.lp || 2000) + gv.gar[5] + (d.g === 'sphinx' ? 500 * (j.gp ? 2 : 1) : 0); j.res = d.g === 'kitsune' ? 1 : 0; j.deck = mel(s, d.deck.map(c => ({ u: ++u, n: c[0], e: c[1] || 0 })));
@@ -504,7 +505,7 @@ function avant(s, k) {                    // ce qu'un Gardien fait avant le prem
   if (G(s, k, 'pachacamac') && !s.auto[k]) { const h = j.deck.splice(-5), r = []; while (h.length) { const c = uneCarte(s, k, h, `Range tes prochaines cartes : la ${r.length + 1}${r.length ? 'e' : 're'} à piocher`, null, { zone: 'deck' }); h.splice(h.indexOf(c), 1); r.unshift(c); } j.deck.push(...r); }
 }
 function debut(s) {
-  const k = s.actif, j = s.j[k], adv = 1 - k, a = s.j[adv]; if (j.avant) avant(s, k); s.tour++; j.tours++; s.chutes = 0; if (s.verrou) s.verrou--; j.ferv = Math.min(7, j.tours); if (j.moitie) { j.ferv = Math.floor(j.ferv / 2); j.moitie = 0; }
+  const k = s.actif, j = s.j[k], adv = 1 - k, a = s.j[adv]; if (j.avant) avant(s, k); s.tour++; j.tours++; s.chutes = 0; if (s.verrou) s.verrou--; j.ferv = Math.min(7, j.tours + (s.av || 0)); if (j.moitie) { j.ferv = Math.floor(j.ferv / 2); j.moitie = 0; }
   j.dej = {}; j.bar = j.retour = j.tenir = j.porte = j.parade = j.triomphe = j.caval = j.feu = j.libre = j.perdu = 0; a.perdu = 0;
   for (const x of pers(s, k)) { if (E(x, 'hikoboshi', 2) && !x.fait && x.pret) x.f++; x.m = x.ill = x.garde = x.brume = x.fait = x.fait0 = x.bo = x.bis = x.rab = 0; x.m2 = 1; x.pret = true; for (const q of x.eq) q.vu = 0; } for (const x of pers(s, adv)) { x.fauche = 0; for (const q of x.eq) q.vu = 0; }
   ev(s, 'tour', { k }); if (s.tc?.n === 'titicaca') gagner(s, k, s.tc.e > 1 && s.tc.k === k ? 2 : 1);
@@ -527,7 +528,7 @@ function debut(s) {
 function finTour(s) {
   const k = s.actif, j = s.j[k]; { const x = q_(s, k, 'amaru', 1); if (x) { if (!x.fait0) gagner(s, k, 1); if (E(x, 'amaru', 2) && soleil(s, k)) { dit(s, x, 2); tousPerd(s, 1 - k, 100, { k, x }, 'front'); } } }
   for (const x of pers(s, k)) { x.imm = 0; if (x.stun > 0 && !--x.stun) x.imm = 1; if (x.dort > 0 && !--x.dort) x.imm = 1; if (x.repue > 0) x.repue--; if (x.lie > 0 && !--x.lie) { const g = x.eq.find(q => q.n === 'gleipnir'); if (g) { x.eq = x.eq.filter(q => q !== g); s.j[1 - k].def.push(nue(g)); } } x.elan = 0; x.mal = 0; x.fauche = 0; if (x.der && x.der < s.tour) { x.der = 0; const t = ou(s, x.u); mort(s, t, null, { force: 1 }); } }
-  j.malus = 0; j.libre = 0; if (j.fimbT && !--j.fimbT) j.fimb = 0; j.res = Math.max(j.res, Math.min(plafond(s, k), j.res + j.ferv)); j.ferv = 0; j.main = j.main.map(c => c.rt === s.tour ? nue(c) : c); s.actif = 1 - k; releves(s); if (s.fini == null) debut(s);
+  j.malus = 0; j.libre = 0; if (j.fimbT && !--j.fimbT) j.fimb = 0; j.res = Math.max(j.res, Math.min(plafond(s, k), j.res + j.ferv)); j.ferv = 0; j.main = j.main.map(c => c.rt === s.tour ? nue(c) : c); s.actif = 1 - k; releves(s); if (s.fini == null && s.lim && s.tour >= s.lim && s.j[0].lp !== s.j[1].lp) { ev(s, 'limite'); fin(s, s.j[0].lp > s.j[1].lp ? 0 : 1); } if (s.fini == null) debut(s);
 }
 function releves(s) {                     // un guerrier est tombé : son soutien peut avancer
   let g = 0; while (s.att.length && s.fini == null && g++ < 12) { const w = s.att.shift(), q = s.j[w.k], b = q.back[w.c]; if (!b || q.front[w.c] || b.statue || b.lie > 0) continue;

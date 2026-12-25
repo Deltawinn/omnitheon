@@ -1,11 +1,11 @@
 // Le combat : la table, les gestes et la mise en scène. Les règles viennent de moteur.js.
 import * as M from './moteur.js'; import { D, LIENS } from './donnees.js';
-import { h, ic, nb, pl, dort as dormir, grande, mini, dos, cj, med, fvr, ver, role, ROY, RAR, rayons, ech } from './outils.js';
+import { h, ic, nb, pl, dort as dormir, grande, mini, dos, cj, med, fvr, ver, role, ROY, RAR, rayons, ech, eclat } from './outils.js';
 import * as FX from './fx.js'; import { son, ambiance, muet, couper } from './son.js';
 const ANN = Symbol('annuler'), lienDe = Object.fromEntries(LIENS.map(l => [l.id, l]));
 const POUR = { c: 'Royaume céleste', t: 'Royaume terrestre', a: 'Royaume abyssal' };
 
-export function lancerCombat({ racine, H, sat, sab, etat, moi, adv, flou, rapide, sauver, compter, fini, quitter, regles, aider, guide }) {
+export function lancerCombat({ racine, H, sat, sab, etat, moi, adv, flou, rapide, sauver, compter, fini, quitter, regles, aider, guide, temps = 0, depart, bas0, eclats }) {
   let S = etat, occupe = true, mort = false, mode = null, V = M.vue(S); const vit = rapide ? .5 : 1, dort = ms => dormir(ms * vit), nom = [moi.nom, adv.nom];
   // ------------------------------------------------------------ la disposition, sur la hauteur du téléphone
   const top = sat ? sat + 2 : 8, bot = Math.max(10, sab + 6), W = Math.max(70, Math.min(92, (H - top - bot - 182) / 5.6)), HC = W * 1.4, DEMI = HC / 2, plus = Math.max(0, H - top - bot - 182 - 5.6 * W);
@@ -14,11 +14,11 @@ export function lancerCombat({ racine, H, sat, sab, etat, moi, adv, flou, rapide
   const P = { dk: [{ x: 363, y: YMF + 92 + 31 }, { x: 27, y: YAS + 8 + 31 }], df: [{ x: 27, y: YMF + 92 + 31 }, { x: 363, y: YAS + 8 + 31 }], gd: [{ x: 27, y: YMF + 44 }, { x: 363, y: YAF + 55 + 20 }], lp: [{ x: 92, y: YJ + 28 }, { x: 92, y: top + 24 }], fv: [{ x: 353, y: YJ + 23 }, { x: 300, y: top + 18 }] };
   const arc = (a, b) => { const R = 226, f = t => `${(195 + R * Math.cos(t)).toFixed(1)} ${(YC - R * Math.sin(t)).toFixed(1)}`; return `M${f(a)}A${R} ${R} 0 0 ${a > b ? 1 : 0} ${f(b)}`; }, e0 = .16;
   racine.innerHTML = '';
-  const barre = k => `<span class="med" style="width:${k ? 36 : 46}px;height:${k ? 36 : 46}px" data-av="${k}"></span><div><div class="s13 b7 cd2">${ech(nom[k])}</div><div class="lp" data-lp="${k}"></div></div>`;
+  const barre = k => `<span class="med" style="width:${k ? 36 : 46}px;height:${k ? 36 : 46}px" data-av="${k}"></span><div><div class="s13 b7 cd2">${ech(nom[k])}</div><div class="f" style="gap:9px"><div class="lp" data-lp="${k}"></div>${k && eclats ? `<span class="ecl" aria-label="Éclats">${eclat(15, 0).repeat(3)}</span>` : ''}</div></div>`;
   const R = h(`<div id="combat"><div class="sol"></div><svg class="a arcs" width="390" height="${H}"><circle cx="195" cy="${YC}" r="226"/>${[[Math.PI - e0, e0, '#a83245'], [-Math.PI + e0, -e0, '#3a63b4']].map(([a, b, c]) => `<path d="${arc(a, b)}" stroke="#dba94a" stroke-width="4.5" opacity=".75" fill="none"/><path d="${arc(a, b)}" stroke="${c}" stroke-width="2.2" opacity=".9" fill="none"/>`).join('')}</svg>
     <div class="cb a f b" style="top:${top}px;height:36px"><div class="f" style="gap:10px">${barre(1)}</div><div class="f" style="gap:12px"><button class="evt" data-main1 aria-label="Main adverse"></button><button class="cd2" data-menu aria-label="Menu du combat" style="padding:8px 4px">${ic('reglages', 20)}</button></div></div>
     <div class="cb a f b" style="top:${YJ}px;height:46px"><div class="f" style="gap:12px">${barre(0)}</div><div class="f" style="gap:12px"><div style="text-align:right"><div class="s13 b7 cd2">Ferveur</div><div class="s13 cd2" data-res></div></div><span class="fvr" data-fv style="width:46px;height:46px;font-size:28px;line-height:46px"></span></div></div>
-    <div class="a filet" style="top:${YC}px"></div><div class="a f b" style="left:${X(0) - W / 2}px;right:${X(0) - W / 2}px;top:${YC - 19}px;height:38px;z-index:5"><span class="tr"></span><button class="bt S fin">Fin du tour</button></div>
+    <div class="a filet" style="top:${YC}px"></div>${temps ? `<div class="a meche" style="top:${YC - 1}px"><i></i></div><b class="a chh" style="top:${top + 4}px"></b>` : ''}<div class="a f b" style="left:${X(0) - W / 2}px;right:${X(0) - W / 2}px;top:${YC - 19}px;height:38px;z-index:5"><span class="tr"><span></span>${temps ? '<b class="ch"></b>' : ''}</span><button class="bt S fin">Fin du tour</button></div>
     ${[0, 1].map(k => `<button class="pile a" data-dk="${k}" style="left:${P.dk[k].x - 22}px;top:${P.dk[k].y - 31}px" aria-label="Pioche"><i></i><b></b></button><button class="pile a" data-df="${k}" style="left:${P.df[k].x - 22}px;top:${P.df[k].y - 31}px" aria-label="Défausse"><i></i><b></b></button><button class="a gdn" data-gd="${k}" style="left:${P.gd[k].x - 20}px;top:${P.gd[k].y - 20}px" aria-label="Gardien"></button>`).join('')}
     <button class="a terr" style="left:341px;top:${YMF + 6}px" aria-label="Territoire"></button><div class="cases"></div><div class="jets"></div><div class="maincartes"></div><div class="consigne" style="top:${Math.max(YJ + 49, YM - 34)}px"></div></div>`);
   racine.append(R); const q = s => R.querySelector(s), qa = s => [...R.querySelectorAll(s)], jets = new Map(), mains = new Map(), cases = {};
@@ -39,7 +39,7 @@ export function lancerCombat({ racine, H, sat, sab, etat, moi, adv, flou, rapide
     for (const [u, e] of jets) if (!vus.has(u)) { e.remove(); jets.delete(u); }
     const m = v.j[0].main, la = new Set(m.map(c => c.u)); for (const [u, e] of mains) if (!la.has(u)) { e.remove(); mains.delete(u); } m.forEach(c => { if (!mains.has(c.u)) carteMain(c); }); ranger();
     for (const k of [0, 1]) { const j = v.j[k]; q(`[data-lp="${k}"]`).textContent = nb(j.lp); q(`[data-lp="${k}"]`).classList.toggle('peril', j.lp <= j.lpmax * .3); pile(k, j); garde(k, j); }
-    q('[data-fv]').textContent = v.j[0].ferv + v.j[0].res; q('[data-res]').textContent = `${v.j[0].res} en réserve`; q('.tr').textContent = `Tour ${v.tour}`; mainAdv(v.j[1]); sol(v.terr, v.tc);
+    q('[data-fv]').textContent = v.j[0].ferv + v.j[0].res; q('[data-res]').textContent = `${v.j[0].res} en réserve`; q('.tr span').textContent = S.lim ? `Tour ${Math.max(1, Math.ceil(v.tour / 2))} sur ${S.lim / 2}` : `Tour ${v.tour}`; if (eclats) briser(v.j[1]); mainAdv(v.j[1]); sol(v.terr, v.tc);
   }
   function pile(k, j) { const d = q(`[data-dk="${k}"]`), f = q(`[data-df="${k}"]`), c = j.def.at(-1); d.lastChild.textContent = j.deck; if (d._n !== !!j.deck) { d._n = !!j.deck; d.firstChild.innerHTML = j.deck ? dos(PL, 'box-shadow:0 1px 0 #d9c9a4,0 2px 0 #b79f6c,0 3px 0 #d9c9a4,0 5px 9px rgba(40,28,12,.3)') : '<span class="creux"></span>'; } f.lastChild.textContent = j.def.length || ''; const n = c ? c.n + c.e : ''; if (f._n !== n) { f._n = n; f.firstChild.innerHTML = c ? mini(c.n, c.e, PL) : '<span class="creux"></span>'; } }
   function garde(k, j) { const g = q(`[data-gd="${k}"]`); if (!g.firstChild) g.append(h(med(j.gn, 40, '', 'var(--dore)', j.ge)), h('<span class="us"></span>')); g.lastChild.innerHTML = '<i></i>'.repeat(Math.max(0, j.pouv)); g.classList.toggle('use', !j.pouv); }
@@ -97,16 +97,30 @@ export function lancerCombat({ racine, H, sat, sab, etat, moi, adv, flou, rapide
   }
 
   // ------------------------------------------------------------ jouer une action jusqu'au bout
+  // ------------------------------------------------------------ le chronomètre : il court tant que c'est au joueur d'agir, jamais pendant les animations
+  const LIM = temps * 1000; let reste = LIM ? depart || LIM : 0, attend = 0, coupe = null, hier = performance.now(), sec = 99, bas = bas0 ?? S.j[1].lpmax, brise = -1;
+  const nettoyer = () => { qa('.sur').forEach(e => e.remove()); mode = null; R.classList.remove('large'); eteindre(); consigne(''); if (g) { if (g.el) { g.el._tire = 0; g.el.classList.remove('tire'); g.el.style.transform = ''; } g = null; ranger(); } };
+  const parDefaut = (B, an) => { if (an) return ANN; if (B.libre) return null; if (B.genre !== 'repartir') return B.o[0]; const r = []; for (const u of B.o) for (let i = 0; i < B.max && r.length < B.n; i++) r.push(u); return r; };
+  async function demanderC(B, etat, an) { if (!LIM) return demander(B, etat, an); attend++; try { return await Promise.race([demander(B, etat, an), new Promise(ok => { coupe = () => { coupe = null; nettoyer(); ok(parDefaut(B, an)); }; })]); } finally { attend--; coupe = null; } }
+  function battre() {
+    const t = performance.now(), d = Math.min(400, t - hier); hier = t; if (mort) return clearInterval(pouls); const tour = V.actif === 0 && S.fini == null, court = attend || (S.actif === 0 && !occupe && S.fini == null); if (court && !document.hidden) reste = Math.max(0, reste - d);
+    const s = Math.ceil(reste / 1000), c = q('.ch'), vu = tour || attend; c.textContent = vu ? s : ''; c.classList.toggle('vite', vu && s <= 10); const w = q('.chh'); w.textContent = `${s} s`; w.classList.toggle('la', !!(vu && court && q('.sur'))); w.classList.toggle('vite', s <= 10); q('.meche i').style.transform = `scaleX(${vu ? reste / LIM : 0})`; q('.meche').classList.toggle('vite', vu && s <= 10); if (court && s < sec && s <= 5 && s > 0) son('tic', s === 1); sec = s;
+    if (court && !reste) { if (attend) coupe?.(); else { nettoyer(); son('temps'); consigne('Temps écoulé'); faire({ t: 'f' }); } }
+  }
+  const pouls = LIM && setInterval(battre, 100);
+  // au Duel, chaque tiers des points de vie adverses brise un éclat
+  function briser(j) { bas = Math.min(bas, j.lp); const n = eclats(bas, j.lpmax, j.lp <= 0); if (n <= brise) return; const z = q('.ecl'), neuf = brise; brise = n; [...z.children].forEach((e, i) => { if (i < n) { const x = h(eclat(15)); e.replaceWith(x); if (neuf >= 0 && i >= neuf) { x.classList.add('neuf'); son('brise'); } } }); }
+
   async function executer(a) {
     const rep = []; let vu = 0; for (;;) {
       const r = M.jouer(S, a, rep), an = r.besoin && r.besoin.an && !rep.length && S.actif === 0; if (!an) { for (const e of r.log.slice(vu)) { await scene(e); if (mort) return; } vu = r.log.length; }
-      if (!r.besoin) { S = r.s; peindre(M.vue(S)); sauver(S); return true; } const v = await demander(r.besoin, r.s, an); if (mort) return; if (v === ANN) { peindre(M.vue(S)); return false; } rep.push(v);
+      if (!r.besoin) { S = r.s; peindre(M.vue(S)); sauver(S, { reste, bas }); return true; } const v = await demanderC(r.besoin, r.s, an); if (mort) return; if (v === ANN) { peindre(M.vue(S)); return false; } rep.push(v);
     }
   }
   async function faire(a) { if (occupe || S.fini != null) return; if (guide && !guide.ok(a)) return maj(); occupe = true; maj(); compter(a, S); const f = await executer(a); if (mort) return; guide?.fait(f); await suite(); }
   async function suite() {
     while (S.fini == null && S.actif === 1 && !mort) { maj(); await dort(420); if (mort) return; const t0 = performance.now(), a = guide ? guide.coup(S) : M.meilleur(S, flou); await dort(Math.max(0, 200 - (performance.now() - t0))); if (mort) return; await executer(a); }
-    if (mort) return; occupe = false; if (S.fini != null) { occupe = true; maj(); await dort(900); if (!mort) fini(S.fini === 0, S); return; } maj();
+    if (mort) return; occupe = false; if (S.fini != null) { occupe = true; maj(); await dort(900); if (!mort) fini(S.fini === 0, S, false, bas); return; } maj();
   }
   function maj() {
     const on = !occupe && S.actif === 0; for (const [u, e] of jets) e.classList.toggle('pret', on && e._k === 0 && e._l === 'front' && ([0, 1].some(i => M.peutAttaquer(S, 0, e._c, i)) || M.ultPret(S, 0, e._c)));
@@ -126,7 +140,8 @@ export function lancerCombat({ racine, H, sat, sab, etat, moi, adv, flou, rapide
   async function scene(e) {
     const p = e.u != null ? posU(e.u) : null, el = e.u != null && jets.get(e.u), x = e.u != null && e.v ? [0, 1].flatMap(k => [...e.v.j[k].front, ...e.v.j[k].back]).find(z => z?.u === e.u) : null;
     switch (e.t) {
-      case 'tour': peindre(e.v); son(e.k ? 'tourAdv' : 'tour'); await banniere(e.k ? `Tour de ${ech(nom[1])}` : 'À toi de jouer'); return;
+      case 'limite': await banniere('Fin des six tours', 'Celui qui a le plus de points de vie l’emporte'); await dort(500); return;
+      case 'tour': if (LIM) { reste = e.k ? 15000 : LIM; sec = 99; } peindre(e.v); son(e.k ? 'tourAdv' : 'tour'); await banniere(e.k ? `Tour de ${ech(nom[1])}` : 'À toi de jouer'); return;
       case 'pioche': if (e.k) { voler(h(dos(34)), P.dk[1], { x: 290, y: top + 18 }, 1.2, .8, 260); son('pioche'); await dort(130); peindre(e.v); } else { son('pioche'); peindre(e.v); await dort(170); } return;
       case 'retour': if (!e.k) { peindre(e.v); const m = mains.get(e.u); if (m) { m.style.transition = 'none'; m.style.transform = `translate(${195 - W / 2}px,${YC - HC / 2}px) scale(1.15)`; m.offsetWidth; m.style.transition = ''; ranger(); } son('revele', 1); await dort(420); } else { await voler(h(dos(44)), { x: 195, y: YC }, { x: 290, y: top + 18 }, 1, .5, 300); peindre(e.v); } return;
       case 'defausse': { const a = e.k ? { x: 290, y: top + 18 } : { x: 195, y: YM + 30 }; voler(h(mini(e.n, e.e, W)), a, P.df[e.k], .8, PL / W, 340); son('pioche'); peindre(e.v); await dort(e.k ? 380 : 220); return; }
@@ -235,8 +250,8 @@ export function lancerCombat({ racine, H, sat, sab, etat, moi, adv, flou, rapide
   }
   q('.fin').onclick = () => { if (mode || occupe) return; son('tap'); faire({ t: 'f' }); };
   q('[data-main1]').onclick = () => { if (M.voit(S, 0) && S.j[1].main.length) parmiCartes({ q: 'Main adverse', z: S.j[1].main }, [], true); };
-  q('[data-menu]').onclick = async () => { son('tap'); if (guide) { const v = await feuille('<div class="t" style="margin-bottom:18px">Tutoriel</div><div class="f" style="flex-direction:column;gap:11px"><button class="bt" data-v="" style="width:100%">Reprendre</button><button class="bt bl" data-v="r" style="width:100%">Règles</button><button class="lien po" data-v="q">Quitter le tutoriel</button></div>'); if (v === 'r') regles(); if (v === 'q') quitter(); return; } const v = await feuille(`<div class="t" style="margin-bottom:18px">Combat</div><div class="f" style="flex-direction:column;gap:11px"><button class="bt" data-v="" style="width:100%">Reprendre</button><button class="bt bl" data-v="r" style="width:100%">Règles</button><button class="bt bl" data-v="s" style="width:100%">${muet() ? 'Remettre le son' : 'Couper le son'}</button><button class="bt bl" data-v="q" style="width:100%">Quitter, garder la partie</button><button class="lien po" data-v="a">Abandonner</button></div>`); if (v === 'r') regles(); if (v === 's') couper(!muet()); if (v === 'q') quitter(); if (v === 'a') { const w = await feuille('<div class="t" style="margin-bottom:18px">Abandonner ce combat ?</div><div class="rang2"><button class="bt bl P" data-v="">Continuer</button><button class="bt rg P" data-v="o">Abandonner</button></div>'); if (w) { mort = true; fini(false, S, true); } } };
+  q('[data-menu]').onclick = async () => { son('tap'); if (guide) { const v = await feuille('<div class="t" style="margin-bottom:18px">Tutoriel</div><div class="f" style="flex-direction:column;gap:11px"><button class="bt" data-v="" style="width:100%">Reprendre</button><button class="bt bl" data-v="r" style="width:100%">Règles</button><button class="lien po" data-v="q">Quitter le tutoriel</button></div>'); if (v === 'r') regles(); if (v === 'q') quitter(); return; } const v = await feuille(`<div class="t" style="margin-bottom:18px">Combat</div><div class="f" style="flex-direction:column;gap:11px"><button class="bt" data-v="" style="width:100%">Reprendre</button><button class="bt bl" data-v="r" style="width:100%">Règles</button><button class="bt bl" data-v="s" style="width:100%">${muet() ? 'Remettre le son' : 'Couper le son'}</button><button class="bt bl" data-v="q" style="width:100%">Quitter, garder la partie</button><button class="lien po" data-v="a">Abandonner</button></div>`); if (v === 'r') regles(); if (v === 's') couper(!muet()); if (v === 'q') quitter(); if (v === 'a') { const w = await feuille('<div class="t" style="margin-bottom:18px">Abandonner ce combat ?</div><div class="rang2"><button class="bt bl P" data-v="">Continuer</button><button class="bt rg P" data-v="o">Abandonner</button></div>'); if (w) { mort = true; fini(false, S, true, bas); } } };
 
   guide?.brancher(R, H, top + 44, bot + 6); (async () => { peindre(V); if (!S.tour) { await banniere(POUR[S.terr], S.premier ? `${ech(nom[1])} commence` : 'Tu commences'); if (mort) return; await executer({ t: 'debut' }); } await suite(); })();
-  return { detruire() { mort = true; FX.decor(null); ambiance(null); R.remove(); }, get etat() { return S; } };
+  return { detruire() { mort = true; clearInterval(pouls); FX.decor(null); ambiance(null); R.remove(); }, get etat() { return S; }, get reste() { return reste; }, get bas() { return bas; } };
 }

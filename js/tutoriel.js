@@ -47,7 +47,7 @@ export function maitre({ passer }) {
 export const VISITE = [
   { s: ['[data-car]'], t: 'Les sceaux renferment tes cartes, cinq à chaque fois. Glisse pour choisir le tien : chacun favorise un royaume.', rond: 30, marge: 0 },
   { s: ['.nav [data-go="codex"]'], t: 'Dans le Codex, retrouve toutes tes cartes et compose tes decks.' },
-  { s: ['.nav [data-go="jouer"]'], t: 'Jouer t’ouvre l’Entraînement, les Ateliers et l’Arène.' },
+  { s: ['.nav [data-go="jouer"]'], t: 'Jouer t’ouvre l’Entraînement, les Ateliers, l’Arène et le Duel.' },
   { s: ['.nav [data-go="pantheon"]'], t: 'Le Panthéon est ton temple. Plus il grandit, plus tes personnages peuvent s’éveiller.' },
   { s: ['.pg [data-go="missions"]'], t: 'Chaque jour, des missions et un cadeau t’attendent ici.', rond: 22 },
 ];
@@ -57,12 +57,13 @@ export const CONSEILS = {
   decks: { s: ['[data-i="0"]'], t: 'Touche un deck pour le changer. Il lui faut 40 cartes, dont au moins 24 personnages, et un Gardien.', rond: 24 },
   jouer: { s: ['[data-b="entrainement"]'], t: 'Commence par l’Entraînement, en Mortel : tu y gagnes des oboles pour ton temple et tes sceaux.', rond: 24 },
   ateliers: { s: ['.pied'], t: 'La poussière d’or gagnée ici enchante tes Artefacts. Tu as trois essais par jour.', rond: 20 },
-  pantheon: { s: ['[data-t]'], t: 'Améliore ton temple avec des oboles. Chaque niveau te donne 100 PV en combat, et certains ouvrent l’éveil de tes cartes.', rond: 30 },
-  arene: { s: ['[data-ok]'], t: 'Chaque victoire allume une gemme, chaque défaite en éteint une. À cinq gemmes, tu passes au rang suivant.', rond: 30 },
+  pantheon: { s: ['[data-t]'], t: 'Améliore ton temple avec des oboles. Ses quinze niveaux t’apportent des PV, ouvrent l’éveil de tes cartes et bien plus.', rond: 30 },
+  arene: { s: ['[data-ok]'], t: 'Chaque victoire te rapporte de la gloire. Tous les 100 points, tu montes d’un sous-rang et tu gagnes une récompense. Attention, tu as 60 secondes par tour.', rond: 30 },
+  duel: { s: ['[data-sel]'], t: 'Le Duel se joue avec 20 cartes de ton deck, en six tours chacun. Tu peux les choisir ici, ou me laisser faire.', rond: 24 },
 };
 
 // ------------------------------------------------------------ les leçons
-export const LECONS = [['combat', 'Premier combat', 'Quatre tours guidés contre Flavia', 'combat'], ['visite', 'Visite du temple', 'À quoi sert chaque page', 'pantheon'], ['carte', 'Lire une carte', 'Prix, attaques, soutien, rareté', 'cartes'], ['pouvoirs', 'Les autres pouvoirs', 'Artefacts, Rituels, Territoires, Ultimes', 'griffe'], ['progres', 'Faire grandir tes cartes', 'Doublons, éveil et temple', 'eveil']];
+export const LECONS = [['combat', 'Premier combat', 'Quatre tours guidés contre Flavia', 'combat'], ['visite', 'Visite du temple', 'À quoi sert chaque page', 'pantheon'], ['carte', 'Lire une carte', 'Prix, attaques, soutien, rareté', 'cartes'], ['pouvoirs', 'Les autres pouvoirs', 'Artefacts, Rituels, Territoires, Ultimes', 'griffe'], ['progres', 'Faire grandir tes cartes', 'Doublons, éveil, temple et grades', 'eveil']];
 // zones en pour cent de la carte : gauche, haut, largeur, hauteur
 export const CARTE = [
   [[81.5, 2, 15, 12], 'Son prix', 'La Ferveur qu’il te faut pour poser la carte.'],
@@ -87,6 +88,7 @@ export const PROGRES = [
   [['eveil', 'mercure'], 'L’éveil', 'Avec des doublons et de l’ambroisie, un personnage monte d’une rareté et devient plus fort.'],
   [['eveil', 'mjollnir'], 'L’enchantement', 'Un Artefact demande des doublons et de la poussière d’or, gagnée dans les Ateliers. Choisis entre deux pouvoirs.'],
   [['eveil', 'thrudheim'], 'Les Territoires', 'Des doublons et un temple assez haut suffisent à les améliorer.'],
-  [['temple'], 'Ton temple', 'Améliore-le avec des oboles. Il ouvre les éveils, et chaque niveau te donne 100 PV en combat.'],
+  [['temple'], 'Ton temple', 'Quinze niveaux, cinq âges. Il te donne des points de vie, ouvre les éveils et ajoute des sceaux en réserve.'],
+  [['grades'], 'L’Arène', 'Six grades, du Bois au Céleste, et cinq sous-rangs dans chacun, un par mythologie. Chaque pas rapporte une récompense.'],
   [['autel', 'harpie'], 'L’Autel', 'Sacrifie tes doublons en trop contre des oboles, pour ouvrir d’autres sceaux.'],
 ];

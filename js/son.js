@@ -42,6 +42,7 @@ const S = {
   bannir() { note(300, 1, { v: .22, vers: 40, type: 'sawtooth' }); souffle(1, { f: 1800, vers: 100, v: .25 }); },
   gemme(i = 0) { const f = [392, 440, 523, 587, 784][i]; note(f, 1.3, { v: .16, type: 'triangle' }); note(f * 2, 1, { v: .06 }); }, sceau() { S.gros(); accord([392, 523, 659, 784, 1047, 1319], { d: 2.2, v: .1, pas: .05, t: .1 }); souffle(1.4, { f: 6000, v: .13, type: 'highpass', att: .1 }); },
   revele(r = 1) { souffle(.14, { f: 1500, vers: 4200, v: .12 }); accord([[523, 659], [523, 659, 784], [523, 659, 784, 1047], [523, 659, 784, 1047, 1319]][Math.min(3, r - 1)], { d: 1.1, v: .09, type: 'triangle', pas: .06, t: .06 }); },
+  tic(f = 0) { note(f ? 1180 : 920, .05, { v: .1, type: 'triangle', rev: 0 }); souffle(.02, { f: 4200, v: .05, rev: 0 }); }, temps() { accord([392, 294], { d: .5, v: .12, type: 'triangle', pas: .12 }); },
   victoire() { [[392, 494, 587], [440, 554, 659], [523, 659, 784, 1047]].forEach((a, i) => accord(a, { d: i === 2 ? 2.6 : .5, v: .1, type: 'sawtooth', pas: .012, t: i * .3, att: .03 })); note(98, 2.4, { t: .6, v: .3 }); },
   defaite() { [[294, 349, 440], [277, 330, 415], [220, 262, 330]].forEach((a, i) => accord(a, { d: 1.7, v: .09, type: 'triangle', pas: .02, t: i * .55 })); },
   evolution() { accord([262, 330, 392, 523, 659, 784, 1047], { d: 1.6, v: .1, type: 'triangle', pas: .07 }); }, texte() { note(520 + Math.random() * 90, .035, { v: .025, type: 'square', rev: 0 }); },
