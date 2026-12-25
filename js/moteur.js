@@ -326,7 +326,7 @@ function frapper(s, k, c, i, cc, li, o = {}) {
     if (y.ill > 0) { const l = pers(s, adv).filter(q => q !== y).concat(y.n === 'abe-no-seimei' ? pers(s, k).filter(q => q !== x) : []); y.ill--; const z = unPerso(s, adv, l, `${D[y.n].nom} dévie l'attaque vers…`, q => pers(s, k).includes(q) ? 5000 + vaut(s, q) : q.pv); if (z) { ev(s, 'illusion', { u: y.u, vers: z.x.u }); if (z.k === k) { perdre(s, z.x.u, n, { k: adv, x: y }); continue; } y = z.x; ly = z.l; dd = z.c; } }
     prem ||= y; const perce = E(x, 'ayar-cachi', 1) && soleil(s, k); let r = n;
     for (const m of ly === 'front' ? ['front', 'back'] : ['back']) {
-      const z = a[m][dd]; if (!z || (z !== y && m === 'front')) continue; if (z !== y && !perce && r <= 0) break; if (z !== y && perce) r = degats(s, k, c, i, z) + bonus; if (inv(s, adv, m, dd, z)) { ev(s, 'echec', { u: z.u, nom: 'Hors d’atteinte' }); r = 0; break; }
+      const z = a[m][dd]; if (!z || (z !== y && m === 'front')) continue; if (z !== y && !perce && r <= 0) break; if (z !== y && perce) { if (j.front[c] !== x) break; r = degats(s, k, c, i, z) + bonus; } if (inv(s, adv, m, dd, z)) { ev(s, 'echec', { u: z.u, nom: 'Hors d’atteinte' }); r = 0; break; }
       const p = ig ? 0 : prot(s, adv, m, dd, z), oe = eqs(z, 'oeil-oudjat'); if (oe) oe.vu = 1; const w = r > 0 ? (p > 0 ? Math.max(Math.min(100, r), r - p) : r - p) : 0, av = z.pv; z.pv = Math.max(0, z.pv - w); z.dort = 0; r = w - av; ev(s, 'touche', { u: z.u, n: w, fort: forte(x, i) });
       if (z.pv <= 0) { if (G(s, k, 'ayar-cachi')) r += 200; const av0 = a[m][dd]; mort(s, { k: adv, l: m, c: dd, x: z }, by); if (a[m][dd] === av0) r = -1; else tue++; }
       else { r = -1; if (apres(s, k, c, x, adv, m, dd, z, i, j.front[c] === x)) stop = true; }
@@ -535,6 +535,8 @@ function releves(s) {                     // un guerrier est tombé : son soutie
     const va = z => { z.j[w.k].front[w.c] = z.j[w.k].back[w.c]; z.j[w.k].back[w.c] = null; ev(z, 'bouge', { k: w.k, a: z.j[w.k].front[w.c].u, avance: 1 }); aBouge(z, w.k, 'front', w.c, true); };
     const ok = s.auto[w.k] && s.sim ? 1 : choix(s, w.k, { genre: 'bouton', q: `${D[b.n].nom} avance au front ?`, o: [1, 0], t: ['Avancer', 'Rester en soutien'], sur: b.u }, v => { const z = sim(s); z.att = []; if (v) va(z); return note(z, w.k); }); if (ok) va(s); }
 }
+// Dresser une table à la main, pour les leçons : un personnage déjà posé, prêt à agir.
+export function dresser(s, k, l, c, ca, plus = {}) { const x = inst(s, k, ca); Object.assign(x, { pret: true }, plus); s.j[k][l][c] = x; return x; }
 export function demarrer(s) { debut(s); suite(s); }
 function suite(s) { releves(s); pontDePies(s); liensVus(s); }
 export function agir(s, a) {

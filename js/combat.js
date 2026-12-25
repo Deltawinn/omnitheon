@@ -108,7 +108,7 @@ export function lancerCombat({ racine, H, sat, sab, etat, moi, adv, flou, rapide
     if (court && !reste) { if (attend) coupe?.(); else { nettoyer(); son('temps'); consigne('Temps écoulé'); faire({ t: 'f' }); } }
   }
   const pouls = LIM && setInterval(battre, 100);
-  // au Duel, chaque tiers des points de vie adverses brise un éclat
+  // à l'Exécution, chaque tiers des points de vie adverses brise un éclat
   function briser(j) { bas = Math.min(bas, j.lp); const n = eclats(bas, j.lpmax, j.lp <= 0); if (n <= brise) return; const z = q('.ecl'), neuf = brise; brise = n; [...z.children].forEach((e, i) => { if (i < n) { const x = h(eclat(15)); e.replaceWith(x); if (neuf >= 0 && i >= neuf) { x.classList.add('neuf'); son('brise'); } } }); }
 
   async function executer(a) {

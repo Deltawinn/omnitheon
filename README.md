@@ -2,21 +2,21 @@
 
 Le jeu de cartes des mythes. *Tous les dieux. Un seul Panthéon.*
 
-Bêta 4, 25 décembre 2026 : le premier set, Éclipse Divine, jouable en entier contre l'ordinateur sur un iPhone.
+Bêta 5, 26 décembre 2026 : le premier set, Éclipse Divine, jouable en entier contre l'ordinateur sur un iPhone.
 
 ## Ce qu'on peut y faire
 
 - Combattre sur le nouveau plateau avec les 100 cartes, leurs effets, leurs éveils, les 60 Gardiens et les 44 Constellations.
-- Apprendre avec Mercure à la première ouverture : un combat guidé, la visite du temple, puis des leçons à revoir dans Réglages, Tutoriel.
-- Monter dans l'Arène : six grades (Bois, Bronze, Argent, Or, Marbre, Céleste), cinq sous-rangs chacun, une récompense à chaque pas, 60 secondes par tour.
-- Jouer un Duel : 20 cartes, 1 000 points de vie, six tours chacun, 30 secondes par tour. Dix éclats forment un sceau.
-- Faire grandir son temple sur quinze niveaux.
-- S'entraîner contre cinq adversaires, en trois difficultés, jouer les cinq Ateliers et l'Arène avec ses six rangs.
-- Ouvrir les sceaux de Thor, Sekhmet et Pluton, ranger ses cartes dans le Codex, les éveiller, les enchanter.
-- Composer ses decks de 40 cartes et leur donner le nom qu'on veut.
-- Faire grandir son temple, du bois à l'anneau.
+- Commencer sans aucune carte : dix leçons avec le petit Mercure, une carte et un sceau à chaque leçon, puis son premier deck à composer.
+- Jouer, en trois onglets : Aventure (Histoire et What If, verrouillés), Combats (Arène, Exécution, Entraînement) et Atelier.
+- Monter dans l'Arène : six grades de cinq sous-rangs, de Bois I à Céleste V. Les points d'une victoire dépendent du Panthéon adverse, une défaite en retire toujours. 60 secondes par tour.
+- S'entraîner contre les cinq mythologies, en cinq difficultés (Mortel, Roi, Héros, Divin, Céleste), avec un grade en solo à part.
+- Jouer l'Exécution : 20 cartes, 1 000 points de vie, six tours chacun, 30 secondes par tour. Dix éclats forment un sceau.
+- Faire grandir son Panthéon : dix états, du cercle de pierres à l'Omnithéon.
+- Ouvrir les sceaux de Thor, Sekhmet et Pluton, avec la chance exacte de chaque carte. Communes, Rares et Super Rares sortent partout, Ultra Rares et Légendaires seulement dans le sceau de leur royaume.
+- Ranger ses cartes dans le Codex, les éveiller, les enchanter, composer ses decks de 40 cartes et leur donner le nom qu'on veut.
 
-Pas encore là : le mode Histoire et ses missions « Et si… » (donc les objets de Prime), la boutique, les vrais adversaires en ligne. Les emblèmes des cartes sont provisoires, sauf Pluton et Mercure.
+Pas encore là : le mode Histoire et What If (donc les objets de Prime), la boutique, les vrais adversaires en ligne. Les emblèmes des cartes sont provisoires, sauf Pluton et Mercure.
 
 ## Le lancer
 
@@ -35,11 +35,13 @@ Aucune installation, aucune dépendance : ce sont des fichiers statiques.
 | `js/combat.js` | La table, les gestes et la mise en scène |
 | `js/ecrans.js` | Tous les autres écrans |
 | `js/sceau.js` | L'ouverture d'un sceau |
-| `js/partie.js` | La progression, les récompenses, les adversaires, les taux des sceaux |
+| `js/partie.js` | La progression, les récompenses, les adversaires, les chances des sceaux |
+| `js/tutoriel.js`, `js/guide.js` | Les dix leçons, et Mercure qui montre le geste |
 | `js/app.js` | Le démarrage et la mise à l'échelle |
 | `js/fx.js`, `js/son.js` | Les effets et les sons, tous dessinés ou synthétisés par le code |
 | `art/cartes`, `art/mini` | Les 265 versions des cartes, en grand et en petit |
 | `art/ill` | Les illustrations seules, pour la table |
+| `art/temple`, `art/rang`, `art/guide` | Les dix états du Panthéon, les trente sous-rangs, les cinq poses de Mercure |
 
 La progression reste dans le navigateur du téléphone. Les prix, durées, taux et récompenses sont des chiffres d'essai, réunis dans `js/partie.js`.
 

@@ -1,5 +1,5 @@
 // Le sceau éclate : la lumière fend la pierre depuis le centre, puis tout vole en miettes.
-import { GEMMES } from './outils.js';
+import { PIERRES } from './outils.js';
 const TAU = Math.PI * 2, al = (a, b) => a + Math.random() * (b - a), toile = (l, H) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(l)); c.height = Math.max(1, Math.ceil(H)); return c; };
 const PIERRE = { c: ['#cfc6b4', '#8f8878', '#efe8da'], t: ['#3c5628', '#1f3015', '#7d6a48'], a: ['#2c2640', '#120e1f', '#6b57a0'] };
 export const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -21,7 +21,7 @@ export function briser({ hote, image, royaume, T, cx, cy, H, k = 1, or, gemmes, 
   // La pierre telle qu'on la quitte : l'anneau tracé et les cinq gemmes allumées.
   const tex = toile(T * D, T * D), y = tex.getContext('2d'); y.scale(D, D); y.drawImage(image, 0, 0, T, T); y.translate(T / 2, T / 2);
   for (const [w, s, a] of [[28, '#ffb52e', .35], [16, '#f0a92c', 1], [7, '#fff6d8', 1]]) { y.globalAlpha = a; y.strokeStyle = s; y.lineWidth = w; y.beginPath(); y.arc(0, 0, or, 0, TAU); y.stroke(); } y.globalAlpha = 1;
-  for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + Math.PI / 5 + i * TAU / 5, px = gemmes * Math.cos(a), py = gemmes * Math.sin(a), g = y.createRadialGradient(px, py, 0, px, py, 26); g.addColorStop(0, '#fff'); g.addColorStop(.4, GEMMES[i]); g.addColorStop(1, GEMMES[i] + '00'); y.fillStyle = g; y.fillRect(px - 26, py - 26, 52, 52); }
+  for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + Math.PI / 5 + i * TAU / 5, px = gemmes * Math.cos(a), py = gemmes * Math.sin(a), g = y.createRadialGradient(px, py, 0, px, py, 26); g.addColorStop(0, '#fff'); g.addColorStop(.4, PIERRES[i]); g.addColorStop(1, PIERRES[i] + '00'); y.fillStyle = g; y.fillRect(px - 26, py - 26, 52, 52); }
   const voie = (q, P, ox = 0, oy = 0) => { q.beginPath(); P.forEach((p, i) => i ? q.lineTo(p[0] + ox, p[1] + oy) : q.moveTo(p[0] + ox, p[1] + oy)); q.closePath(); };
   const E = eclater(R, T * .476).map(({ P }) => {
     const X = P.map(p => p[0]), Y = P.map(p => p[1]), x0 = Math.min(...X) - 5, y0 = Math.min(...Y) - 5, l = Math.max(...X) - x0 + 6, ht = Math.max(...Y) - y0 + 8, mx = X.reduce((a, b) => a + b, 0) / X.length, my = Y.reduce((a, b) => a + b, 0) / Y.length, d = Math.hypot(mx, my), a = Math.atan2(my, mx);
