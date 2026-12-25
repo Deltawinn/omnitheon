@@ -7,12 +7,12 @@ Bêta 4, 25 décembre 2026 : le premier set, Éclipse Divine, jouable en entier 
 ## Ce qu'on peut y faire
 
 - Combattre sur le nouveau plateau avec les 100 cartes, leurs effets, leurs éveils, les 60 Gardiens et les 44 Constellations.
-- S'entraîner contre cinq adversaires, en trois difficultés, jouer les 20 missions « Et si… », les cinq Ateliers et l'Arène avec ses six rangs.
+- S'entraîner contre cinq adversaires, en trois difficultés, jouer les cinq Ateliers et l'Arène avec ses six rangs.
 - Ouvrir les sceaux de Thor, Sekhmet et Pluton, ranger ses cartes dans le Codex, les éveiller, les enchanter.
 - Composer ses decks de 40 cartes et leur donner le nom qu'on veut.
 - Faire grandir son temple, du bois à l'anneau.
 
-Pas encore là : le mode Histoire, la boutique, les vrais adversaires en ligne. Les emblèmes des cartes sont provisoires, sauf Pluton et Mercure.
+Pas encore là : le mode Histoire et ses missions « Et si… » (donc les objets de Prime), la boutique, les vrais adversaires en ligne. Les emblèmes des cartes sont provisoires, sauf Pluton et Mercure.
 
 ## Le lancer
 

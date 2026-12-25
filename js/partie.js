@@ -1,10 +1,11 @@
 // La progression du joueur, gardée dans ce navigateur : collection, decks, ressources, temple, missions.
 import { D, IDS, MYTHES, ver } from './outils.js';
 const CLE = 'omnitheon.1', MIN = 60000;
+export const HISTOIRE = false;           // le mode Histoire et ses missions « Et si… » : à concevoir, donc fermés
 export const REG = { attente: 10, reserve: 3, prix: 300, essais: 3, saison: 30 };           // chiffres provisoires du prototype
 const neuve = () => ({ v: 1, nom: '', av: null, col: {}, decks: [], actif: 0, oboles: 600, ichor: 20, ambroisie: 10, poussiere: 10, sceaux: 3, t0: Date.now(), temple: 1, travaux: null, autel: 1, arene: { r: 0, g: 0, s: 1, debut: Date.now(), max: 0 }, liens: [], etsi: {}, objets: {}, jour: null, cadeau: { n: 0, j: null }, stats: { victoires: 0, combats: 0, sceaux: 0 }, vitrine: [], reg: { son: true, musique: true, rapide: false }, combat: null, vues: {}, aide: 0 });
 export let G = neuve();
-try { const s = JSON.parse(localStorage.getItem(CLE)); if (s?.v === 1) { G = { ...neuve(), ...s, reg: { ...neuve().reg, ...s.reg }, arene: { ...neuve().arene, ...s.arene } }; for (const id in G.col) if (!D[id]) delete G.col[id]; } } catch { }
+try { const s = JSON.parse(localStorage.getItem(CLE)); if (s?.v === 1) { G = { ...neuve(), ...s, reg: { ...neuve().reg, ...s.reg }, arene: { ...neuve().arene, ...s.arene } }; for (const id in G.col) if (!D[id]) delete G.col[id]; if (!HISTOIRE && G.combat?.c.mode === 'etsi') G.combat = null; } } catch { }
 export const garder = () => { try { localStorage.setItem(CLE, JSON.stringify(G)); } catch { } };
 export function effacer() { G = neuve(); garder(); }
 try { navigator.storage?.persist?.(); } catch { }

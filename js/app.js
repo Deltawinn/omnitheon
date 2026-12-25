@@ -20,6 +20,7 @@ function aller(nom, ...a) {
 }
 function retour(v) { if (!v) return aller('accueil'); const [n, ...r] = v.split(':'); aller(n, ...(n === 'deck' ? [+r[0]] : r)); }
 function brancher(e) { e.querySelectorAll('[data-go]').forEach(b => b.onclick ??= () => { son('tap'); aller(b.dataset.go); }); e.querySelectorAll('[data-retour]').forEach(b => b.onclick = () => { son('tap'); retour(b.dataset.retour); }); }
+const fixer = (...a) => { args = a; };
 const horloge = f => { clearInterval(minuteur); minuteur = setInterval(f, 1000); };
 
 // ------------------------------------------------------------ les sceaux
@@ -46,6 +47,6 @@ function reprendre() {
 }
 function apres(dons, c, encore) { if (dons.monte || (c.mode === 'arene' && P.G.arene.g >= 5 && P.G.arene.r < 5)) { const g = P.monterRang(); if (g?.length) { const e = E.nouveauRang(g, () => suite()); ecran.innerHTML = ''; ecran.append(e); return; } } suite(); function suite() { if (!encore) return aller(...(c.mode === 'libre' || c.mode === 'etsi' ? ['difficulte', `${c.mode}:${c.mission || c.retour[1].split(':')[1]}`] : c.retour)); if (c.mode === 'arene') { const x = P.adversaireArene(); return combattre({ ...c, diff: x.force, graine: x.graine, myth: x.myth, g: x.g, av: x.av, nom: x.nom }); } if (c.mode === 'atelier' && !P.jour().essais) { aller('ateliers'); return bulle('Plus d’essai aujourd’hui. Les artisans rouvrent demain.'); } combattre({ ...c, graine: Math.floor(Math.random() * 1e9) }); } }
 
-window.__A = A; Object.assign(A, { aller, horloge, combattre, ouvrir, apres, reprendre }); relier(A);
+window.__A = A; Object.assign(A, { aller, fixer, horloge, combattre, ouvrir, apres, reprendre }); relier(A);
 addEventListener('pointerdown', reveiller, { passive: true }); addEventListener('touchend', reveiller, { passive: true }); document.addEventListener('visibilitychange', () => { if (document.hidden) ambiance(null); }); document.addEventListener('contextmenu', e => e.preventDefault()); document.addEventListener('gesturestart', e => e.preventDefault());
 couper(!P.G.reg.son); musique(P.G.reg.musique); P.jour(); taille(true); try { if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { }); } catch { }
