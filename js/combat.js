@@ -5,7 +5,7 @@ import * as FX from './fx.js'; import { son, ambiance, muet, couper } from './so
 const ANN = Symbol('annuler'), lienDe = Object.fromEntries(LIENS.map(l => [l.id, l]));
 const POUR = { c: 'Royaume céleste', t: 'Royaume terrestre', a: 'Royaume abyssal' };
 
-export function lancerCombat({ racine, H, sat, sab, etat, moi, adv, flou, rapide, sauver, compter, fini, quitter, regles, aider }) {
+export function lancerCombat({ racine, H, sat, sab, etat, moi, adv, flou, rapide, sauver, compter, fini, quitter, regles, aider, guide }) {
   let S = etat, occupe = true, mort = false, mode = null, V = M.vue(S); const vit = rapide ? .5 : 1, dort = ms => dormir(ms * vit), nom = [moi.nom, adv.nom];
   // ------------------------------------------------------------ la disposition, sur la hauteur du téléphone
   const top = sat ? sat + 2 : 8, bot = Math.max(10, sab + 6), W = Math.max(70, Math.min(92, (H - top - bot - 182) / 5.6)), HC = W * 1.4, DEMI = HC / 2, plus = Math.max(0, H - top - bot - 182 - 5.6 * W);
@@ -103,15 +103,15 @@ export function lancerCombat({ racine, H, sat, sab, etat, moi, adv, flou, rapide
       if (!r.besoin) { S = r.s; peindre(M.vue(S)); sauver(S); return true; } const v = await demander(r.besoin, r.s, an); if (mort) return; if (v === ANN) { peindre(M.vue(S)); return false; } rep.push(v);
     }
   }
-  async function faire(a) { if (occupe || S.fini != null) return; occupe = true; maj(); compter(a, S); await executer(a); if (mort) return; await suite(); }
+  async function faire(a) { if (occupe || S.fini != null) return; if (guide && !guide.ok(a)) return maj(); occupe = true; maj(); compter(a, S); const f = await executer(a); if (mort) return; guide?.fait(f); await suite(); }
   async function suite() {
-    while (S.fini == null && S.actif === 1 && !mort) { maj(); await dort(420); if (mort) return; const t0 = performance.now(), a = M.meilleur(S, flou); await dort(Math.max(0, 200 - (performance.now() - t0))); if (mort) return; await executer(a); }
+    while (S.fini == null && S.actif === 1 && !mort) { maj(); await dort(420); if (mort) return; const t0 = performance.now(), a = guide ? guide.coup(S) : M.meilleur(S, flou); await dort(Math.max(0, 200 - (performance.now() - t0))); if (mort) return; await executer(a); }
     if (mort) return; occupe = false; if (S.fini != null) { occupe = true; maj(); await dort(900); if (!mort) fini(S.fini === 0, S); return; } maj();
   }
   function maj() {
     const on = !occupe && S.actif === 0; for (const [u, e] of jets) e.classList.toggle('pret', on && e._k === 0 && e._l === 'front' && ([0, 1].some(i => M.peutAttaquer(S, 0, e._c, i)) || M.ultPret(S, 0, e._c)));
     const f = q('.fin'); f.disabled = !on; f.textContent = S.actif === 0 ? 'Fin du tour' : 'Tour adverse'; const rien = on && !S.j[0].main.some(c => !empeche(c)) && ![0, 1, 2].some(c => [0, 1].some(i => M.peutAttaquer(S, 0, c, i))); f.classList.toggle('appel', rien); q('[data-gd="0"]').classList.toggle('pret', on && M.pouvoirPret(S, 0)); ranger();
-    if (on && !mode) consigne(aider ? aider(S) : '');
+    if (on && !mode) consigne(aider ? aider(S) : ''); guide?.etat(on, S);
   }
 
   // ------------------------------------------------------------ la mise en scène, événement par événement
@@ -157,6 +157,7 @@ export function lancerCombat({ racine, H, sat, sab, etat, moi, adv, flou, rapide
       case 'illusion': dire(p, 'Illusion'); FX.trait(p.x, p.y, posU(e.vers).x, posU(e.vers).y); son('buff'); await dort(480); return;
       case 'pantin': FX.trait(p.x, p.y, posU(e.vers).x, posU(e.vers).y, { n: 3 }); son('attaque'); await dort(420); return;
       case 'pare': case 'garde': { const z = e.u != null ? p : P.gd[e.k]; dire(z, e.t === 'pare' ? 'Aucun dégât' : 'Protégé'); FX.onde(z.x, z.y, { r: 80, c: '#BFE0FF' }); son('buff'); peindre(e.v); await dort(420); return; }
+      case 'force': dire(p, e.n ? `+\u202f${nb(e.n)} dégâts` : 'Deux attaques'); FX.onde(p.x, p.y, { r: 80 }); FX.monter(p.x, p.y); son('buff'); peindre(e.v); await dort(480); return;
       case 'annule': dire({ x: 195, y: YC }, 'Annulé'); son('non'); peindre(e.v); await dort(600); return;
       case 'elan': for (const z of [0, 1, 2]) if (e.v.j[e.k].front[z]) FX.monter(X(z), place(e.k, 'front', z).y); son('buff'); peindre(e.v); await dort(420); return;
       case 'gel': case 'sommeil': dire({ x: 195, y: place(e.k, 'front', 1).y }, e.t === 'gel' ? 'Affaiblis' : 'Endormis'); son('bannir'); peindre(e.v); await dort(560); return;
@@ -234,8 +235,8 @@ export function lancerCombat({ racine, H, sat, sab, etat, moi, adv, flou, rapide
   }
   q('.fin').onclick = () => { if (mode || occupe) return; son('tap'); faire({ t: 'f' }); };
   q('[data-main1]').onclick = () => { if (M.voit(S, 0) && S.j[1].main.length) parmiCartes({ q: 'Main adverse', z: S.j[1].main }, [], true); };
-  q('[data-menu]').onclick = async () => { son('tap'); const v = await feuille(`<div class="t" style="margin-bottom:18px">Combat</div><div class="f" style="flex-direction:column;gap:11px"><button class="bt" data-v="" style="width:100%">Reprendre</button><button class="bt bl" data-v="r" style="width:100%">Règles</button><button class="bt bl" data-v="s" style="width:100%">${muet() ? 'Remettre le son' : 'Couper le son'}</button><button class="bt bl" data-v="q" style="width:100%">Quitter, garder la partie</button><button class="lien po" data-v="a">Abandonner</button></div>`); if (v === 'r') regles(); if (v === 's') couper(!muet()); if (v === 'q') quitter(); if (v === 'a') { const w = await feuille('<div class="t" style="margin-bottom:18px">Abandonner ce combat ?</div><div class="rang2"><button class="bt bl P" data-v="">Continuer</button><button class="bt rg P" data-v="o">Abandonner</button></div>'); if (w) { mort = true; fini(false, S, true); } } };
+  q('[data-menu]').onclick = async () => { son('tap'); if (guide) { const v = await feuille('<div class="t" style="margin-bottom:18px">Tutoriel</div><div class="f" style="flex-direction:column;gap:11px"><button class="bt" data-v="" style="width:100%">Reprendre</button><button class="bt bl" data-v="r" style="width:100%">Règles</button><button class="lien po" data-v="q">Quitter le tutoriel</button></div>'); if (v === 'r') regles(); if (v === 'q') quitter(); return; } const v = await feuille(`<div class="t" style="margin-bottom:18px">Combat</div><div class="f" style="flex-direction:column;gap:11px"><button class="bt" data-v="" style="width:100%">Reprendre</button><button class="bt bl" data-v="r" style="width:100%">Règles</button><button class="bt bl" data-v="s" style="width:100%">${muet() ? 'Remettre le son' : 'Couper le son'}</button><button class="bt bl" data-v="q" style="width:100%">Quitter, garder la partie</button><button class="lien po" data-v="a">Abandonner</button></div>`); if (v === 'r') regles(); if (v === 's') couper(!muet()); if (v === 'q') quitter(); if (v === 'a') { const w = await feuille('<div class="t" style="margin-bottom:18px">Abandonner ce combat ?</div><div class="rang2"><button class="bt bl P" data-v="">Continuer</button><button class="bt rg P" data-v="o">Abandonner</button></div>'); if (w) { mort = true; fini(false, S, true); } } };
 
-  (async () => { peindre(V); if (!S.tour) { await banniere(POUR[S.terr], S.premier ? `${ech(nom[1])} commence` : 'Tu commences'); if (mort) return; await executer({ t: 'debut' }); } await suite(); })();
+  guide?.brancher(R, H, top + 44, bot + 6); (async () => { peindre(V); if (!S.tour) { await banniere(POUR[S.terr], S.premier ? `${ech(nom[1])} commence` : 'Tu commences'); if (mort) return; await executer({ t: 'debut' }); } await suite(); })();
   return { detruire() { mort = true; FX.decor(null); ambiance(null); R.remove(); }, get etat() { return S; } };
 }
