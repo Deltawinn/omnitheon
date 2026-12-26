@@ -2,8 +2,8 @@
 import { D, IDS, MYTHES, ver } from './outils.js';
 const CLE = 'omnitheon.1', MIN = 60000;
 export const HISTOIRE = false;           // le mode Histoire et les missions What If : à concevoir, donc fermés
-// Le rythme du jeu : un sceau toutes les six heures, cinq victoires récompensées par jour. Tout le reste s’achète avec du temps et des choix.
-export const REG = { attente: 360, reserve: 2, prix: 500, essais: 2, saison: 30, victoires: 5 };
+// Le rythme du jeu : un sceau toutes les six heures. Tous les combats rapportent des ressources, une défaite seulement quelques oboles. Tout le reste s’achète avec du temps et des choix.
+export const REG = { attente: 360, reserve: 2, prix: 500, essais: 2, saison: 30, defaite: 3 };
 export const NIV = 10, PAS = 100;           // états du Panthéon ; points par sous-rang, dans l'Arène comme en solo
 // Un joueur commence sans rien : huit leçons lui donnent huit sceaux, donc ses quarante premières cartes.
 const neuve = () => ({ v: 1, nom: '', av: null, col: {}, decks: [], actif: 0, oboles: 0, ichor: 0, ambroisie: 0, poussiere: 0, sceaux: 0, t0: Date.now(), temple: 1, travaux: null, autel: 1, arene: { p: 0, h: 0, s: 1, debut: Date.now(), max: 0, adv: null }, solo: { p: 0, h: 0, max: 0 }, entr: {}, duel: { serie: 0, record: 0, e: 0 }, n15: 1, n10: 1, liens: [], etsi: {}, objets: {}, jour: null, cadeau: { n: 0, j: null }, stats: { victoires: 0, combats: 0, sceaux: 0 }, vitrine: [], reg: { son: true, musique: true, rapide: false }, combat: null, vues: {}, aide: 0, tuto: { e: 0, vus: {}, faits: {} } });
@@ -136,7 +136,6 @@ export const DUJOUR = [['victoire', 'Gagner un combat', 1, 'oboles', 40], ['pose
 export const CADEAUX = [['oboles', 40], ['poussiere', 3], ['oboles', 60], ['ambroisie', 5], ['oboles', 80], ['ichor', 5], ['sceaux', 1]];
 export function jour() { const j = aujourdhui(); if (G.jour?.j !== j) { G.jour = { j, p: {}, pris: {}, essais: essais() }; garder(); } const a = G.arene; if (Date.now() - a.debut > REG.saison * 864e5) { a.debut = Date.now(); a.s++; a.h = Math.max(0, gradeDe(sousRang()) - 1) * 5; a.p = a.h * PAS; a.adv = null; garder(); } return G.jour; }
 export const avancer = (k, n = 1) => { jour().p[k] = (G.jour.p[k] || 0) + n; garder(); };
-export const victoires = () => Math.min(REG.victoires, jour().v || 0);
 export const aPrendre = () => { const j = jour(); return DUJOUR.filter(m => (j.p[m[0]] || 0) >= m[2] && !j.pris[m[0]]).length + (G.cadeau.j !== j.j ? 1 : 0); };
 export function prendre(k) { const j = jour(), m = DUJOUR.find(m => m[0] === k); if (!m || j.pris[k] || (j.p[k] || 0) < m[2]) return null; j.pris[k] = 1; G[m[3]] += m[4]; garder(); return [m[3], m[4]]; }
 export function prendreCadeau() { const j = jour(); if (G.cadeau.j === j.j) return null; const c = CADEAUX[G.cadeau.n % 7]; G.cadeau = { n: G.cadeau.n + 1, j: j.j }; G[c[0]] += c[1]; garder(); return c; }
@@ -182,12 +181,11 @@ export function payerSceaux(n = 1) { if (n < 1 || n > ouvrables()) return false;
 
 // ------------------------------------------------------------ récompenses d'un combat
 export function recompenser(c, gagne, { abandon, bas = 1, max = 1 } = {}) {
-  const j = jour(), paye = gagne && !abandon && (j.v || 0) < REG.victoires, o = []; G.stats.combats++; const don = (k, n) => { if (!n || !paye) return; if (k === 'objet') G.objets[c.mission] = (G.objets[c.mission] || 0) + n; else G[k] += n; o.push([k, n]); };
-  if (gagne) { G.stats.victoires++; avancer('victoire'); if (paye) j.v = (j.v || 0) + 1; } const X = DIFF[c.diff];           // au-delà de cinq victoires, un combat ne compte plus que pour le grade
-  if (c.mode === 'libre') { o.push(['maitrise', bouge(G.solo, gagne ? gainSolo(c.diff) : -perteSolo())]); don('oboles', X.or); don('ambroisie', X.amb); if (gagne && c.entr) G.entr[c.entr] = Math.max(G.entr[c.entr] || 0, c.diff + 1); }
-  if (c.mode === 'etsi') { const f = gagne && (G.etsi[c.mission] || 0) <= c.diff; don('oboles', X.or); don('ambroisie', X.amb); if (c.diff === 4) don('objet', 1); if (f) G.etsi[c.mission] = c.diff + 1; }
-  if (c.mode === 'atelier' && gagne) { G.poussiere += X.pous; o.push(['poussiere', X.pous]); }           // l'Atelier a déjà ses essais comptés
-  if (c.mode === 'arene') { const a = G.arene; o.push(['gloire', bouge(a, gagne ? gainArene(c.temple) : -perteArene(c.temple))]); a.adv = null; don('oboles', 16 + 4 * c.temple); }
-  if (c.mode === 'duel') { const d = G.duel, n = gagne ? 3 : 0; if (gagne) { d.serie++; d.record = Math.max(d.record, d.serie); } else d.serie = 0; if (paye && n) { d.e += n; o.push(['eclats', n]); } don('oboles', 10); if (d.e >= DUEL.eclats) { d.e -= DUEL.eclats; G.sceaux++; o.push(['sceaux', 1]); } }
+  const o = [], X = DIFF[c.diff]; G.stats.combats++; if (gagne) { G.stats.victoires++; avancer('victoire'); } const don = (k, n) => { if (!n || abandon) return; if (k === 'objet') G.objets[c.mission] = (G.objets[c.mission] || 0) + n; else G[k] += n; o.push([k, n]); }, oboles = n => don('oboles', gagne ? n : REG.defaite);           // un abandon ne rapporte rien
+  if (c.mode === 'libre') { o.push(['maitrise', bouge(G.solo, gagne ? gainSolo(c.diff) : -perteSolo())]); oboles(X.or); if (gagne) { don('ambroisie', X.amb); if (c.entr) G.entr[c.entr] = Math.max(G.entr[c.entr] || 0, c.diff + 1); } }
+  if (c.mode === 'etsi') { oboles(X.or); if (gagne) { don('ambroisie', X.amb); if (c.diff === 4) don('objet', 1); if ((G.etsi[c.mission] || 0) <= c.diff) G.etsi[c.mission] = c.diff + 1; } }
+  if (c.mode === 'atelier') { if (gagne) don('poussiere', X.pous); else oboles(0); }           // l'Atelier ne compte pas pour le grade
+  if (c.mode === 'arene') { const a = G.arene; o.push(['gloire', bouge(a, gagne ? gainArene(c.temple) : -perteArene(c.temple))]); a.adv = null; oboles(16 + 4 * c.temple); }
+  if (c.mode === 'duel') { const d = G.duel; if (gagne) { d.serie++; d.record = Math.max(d.record, d.serie); d.e++; o.push(['eclats', 1]); } else d.serie = 0; oboles(10); if (d.e >= DUEL.eclats) { d.e -= DUEL.eclats; don('sceaux', 1); } }
   garder(); return o;
 }

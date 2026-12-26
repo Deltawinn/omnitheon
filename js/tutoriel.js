@@ -122,7 +122,7 @@ export const VISITE = [
 export const PARTIR = { s: ['.pg [data-go="jouer"].f'], t: 'Ton deck est prêt, et toi aussi. Va livrer ton premier vrai combat.', toucher: 1, rond: 22, pose: 'content' }, PROFIL = { s: ['[data-go="profil"]'], t: 'Et si tu as un doute, toutes les leçons restent dans ton profil, sous Réglages.', rond: 26, b: 'Compris' };
 export const CONSEILS = {
   codex: { s: ['.tete [data-go="decks"]'], t: 'Tes cartes se rangent ici par numéro. Une place vide est une carte à trouver : touche-la pour voir ses chances. Tes decks sont juste à côté.' },
-  jouer: { s: ['[data-b="entrainement"]'], t: 'Commence par l’Entraînement. Chaque jour, tes cinq premières victoires rapportent des ressources. L’Arène s’ouvrira quand tu auras fait tes preuves.', rond: 24 },
+  jouer: { s: ['[data-b="entrainement"]'], t: 'Commence par l’Entraînement. Chaque combat te rapporte des ressources et compte pour ton grade. L’Arène s’ouvrira quand tu auras fait tes preuves.', rond: 24 },
   arene: { s: ['[data-ok]'], t: 'Une victoire rapporte plus de points contre un Panthéon avancé. Une défaite en retire toujours. Tous les 100 points, tu changes de sous-rang.', rond: 30 },
   pantheon: { s: ['[data-t]'], t: 'Améliore ton Panthéon avec des oboles. Chacun de ses dix états te donne des PV et ouvre quelque chose.', rond: 30 },
   duel: { s: ['[data-sel]'], t: 'L’Exécution se joue avec 20 cartes de ton deck, en six tours chacun. Tu peux les choisir ici, ou me laisser faire.', rond: 24 },

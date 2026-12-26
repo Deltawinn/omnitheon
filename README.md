@@ -11,9 +11,10 @@ Bêta 6, 26 décembre 2026 : le premier set, Éclipse Divine, jouable en entier 
 - Jouer, en trois onglets : Aventure (Histoire et What If, verrouillés), Combats (Arène, Exécution, Entraînement) et Atelier.
 - Gagner l'accès à l'Arène en battant les cinq maîtres au niveau Roi (en attendant le mode Histoire), puis y monter : six grades de cinq sous-rangs, de Bois I à Céleste V. Les points d'une victoire dépendent du Panthéon adverse, une défaite en retire toujours. 60 secondes par tour.
 - S'entraîner contre les cinq mythologies, en cinq difficultés (Mortel, Roi, Héros, Divin, Céleste), avec un grade en solo à part.
-- Jouer l'Exécution : 20 cartes, 1 000 points de vie, six tours chacun, 30 secondes par tour. Vingt éclats forment un sceau.
+- Jouer l'Exécution : 20 cartes, 1 000 points de vie, six tours chacun, 30 secondes par tour. Une victoire donne un éclat, vingt éclats forment un sceau.
 - Faire grandir son Panthéon : dix états, du cercle de pierres à l'Omnithéon.
 - Ouvrir les sceaux de Thor, Sekhmet et Pluton, un par un ou jusqu'à dix d'un coup, avec la chance exacte de chaque carte à chaque position. Un sceau est offert toutes les six heures. Communes, Rares et Super Rares sortent partout, Ultra Rares et Légendaires seulement dans le sceau de leur royaume, en 4e ou 5e carte.
+- Gagner des ressources à chaque combat, sans limite par jour : quelques oboles même après une défaite, rien après un abandon.
 - Ranger ses cartes dans le Codex, les éveiller, les enchanter, composer ses decks de 40 cartes et leur donner le nom qu'on veut.
 
 Pas encore là : le mode Histoire et What If (donc les objets de Prime), la boutique, les vrais adversaires en ligne. Les emblèmes des cartes sont provisoires, sauf Pluton et Mercure.
