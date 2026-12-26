@@ -2,18 +2,18 @@
 
 Le jeu de cartes des mythes. *Tous les dieux. Un seul Panthéon.*
 
-Bêta 5, 26 décembre 2026 : le premier set, Éclipse Divine, jouable en entier contre l'ordinateur sur un iPhone.
+Bêta 6, 26 décembre 2026 : le premier set, Éclipse Divine, jouable en entier contre l'ordinateur sur un iPhone.
 
 ## Ce qu'on peut y faire
 
-- Combattre sur le nouveau plateau avec les 100 cartes, leurs effets, leurs éveils, les 60 Gardiens et les 44 Constellations.
-- Commencer sans aucune carte : dix leçons avec le petit Mercure, une carte et un sceau à chaque leçon, puis son premier deck à composer.
+- Combattre sur une table ovale propre à chaque royaume, avec les 100 cartes, leurs effets, leurs éveils, les 60 Gardiens et les 44 Constellations. Les cartes jouables sont entourées d'or.
+- Commencer sans aucune carte : huit leçons avec Mercure, huit victoires, un sceau à chaque fois. Ces 40 cartes forment un premier deck.
 - Jouer, en trois onglets : Aventure (Histoire et What If, verrouillés), Combats (Arène, Exécution, Entraînement) et Atelier.
-- Monter dans l'Arène : six grades de cinq sous-rangs, de Bois I à Céleste V. Les points d'une victoire dépendent du Panthéon adverse, une défaite en retire toujours. 60 secondes par tour.
+- Gagner l'accès à l'Arène en battant les cinq maîtres au niveau Roi (en attendant le mode Histoire), puis y monter : six grades de cinq sous-rangs, de Bois I à Céleste V. Les points d'une victoire dépendent du Panthéon adverse, une défaite en retire toujours. 60 secondes par tour.
 - S'entraîner contre les cinq mythologies, en cinq difficultés (Mortel, Roi, Héros, Divin, Céleste), avec un grade en solo à part.
-- Jouer l'Exécution : 20 cartes, 1 000 points de vie, six tours chacun, 30 secondes par tour. Dix éclats forment un sceau.
+- Jouer l'Exécution : 20 cartes, 1 000 points de vie, six tours chacun, 30 secondes par tour. Vingt éclats forment un sceau.
 - Faire grandir son Panthéon : dix états, du cercle de pierres à l'Omnithéon.
-- Ouvrir les sceaux de Thor, Sekhmet et Pluton, avec la chance exacte de chaque carte. Communes, Rares et Super Rares sortent partout, Ultra Rares et Légendaires seulement dans le sceau de leur royaume.
+- Ouvrir les sceaux de Thor, Sekhmet et Pluton, un par un ou jusqu'à dix d'un coup, avec la chance exacte de chaque carte à chaque position. Un sceau est offert toutes les six heures. Communes, Rares et Super Rares sortent partout, Ultra Rares et Légendaires seulement dans le sceau de leur royaume, en 4e ou 5e carte.
 - Ranger ses cartes dans le Codex, les éveiller, les enchanter, composer ses decks de 40 cartes et leur donner le nom qu'on veut.
 
 Pas encore là : le mode Histoire et What If (donc les objets de Prime), la boutique, les vrais adversaires en ligne. Les emblèmes des cartes sont provisoires, sauf Pluton et Mercure.
@@ -34,13 +34,14 @@ Aucune installation, aucune dépendance : ce sont des fichiers statiques.
 | `js/donnees.js` | Les 100 cartes et les 44 Constellations, tirées du catalogue |
 | `js/combat.js` | La table, les gestes et la mise en scène |
 | `js/ecrans.js` | Tous les autres écrans |
-| `js/sceau.js` | L'ouverture d'un sceau |
+| `js/sceau.js`, `js/ruban.js` | L'ouverture d'un ou de plusieurs sceaux, le ruban des cartes |
 | `js/partie.js` | La progression, les récompenses, les adversaires, les chances des sceaux |
-| `js/tutoriel.js`, `js/guide.js` | Les dix leçons, et Mercure qui montre le geste |
+| `js/tutoriel.js`, `js/guide.js` | Les huit leçons, et Mercure qui montre le geste |
 | `js/app.js` | Le démarrage et la mise à l'échelle |
 | `js/fx.js`, `js/son.js` | Les effets et les sons, tous dessinés ou synthétisés par le code |
 | `art/cartes`, `art/mini` | Les 265 versions des cartes, en grand et en petit |
 | `art/ill` | Les illustrations seules, pour la table |
+| `art/table-*`, `art/fond-*` | La table de chaque royaume, le fond de révélation de chaque rareté |
 | `art/temple`, `art/rang`, `art/guide` | Les dix états du Panthéon, les trente sous-rangs, les cinq poses de Mercure |
 
 La progression reste dans le navigateur du téléphone. Les prix, durées, taux et récompenses sont des chiffres d'essai, réunis dans `js/partie.js`.
@@ -49,4 +50,4 @@ La progression reste dans le navigateur du téléphone. Les prix, durées, taux 
 
 Un jeu imaginé par Andy Mercier. Illustrations de Pluton et de Mercure : Andy Mercier.
 
-Emblèmes provisoires et une partie des pictogrammes : [game-icons.net](https://game-icons.net) (Lorc, Delapouite et contributeurs), licence [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Polices Cinzel, Alegreya, Alegreya Sans et Caesar Dressing : licence SIL Open Font.
+Emblèmes provisoires et une partie des pictogrammes : [game-icons.net](https://game-icons.net) (Lorc, Delapouite et contributeurs), licence [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Le visage du buste de Mercure part du modèle MakeHuman, versé au domaine public (CC0). Polices Cinzel, Alegreya, Alegreya Sans et Caesar Dressing : licence SIL Open Font.

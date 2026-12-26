@@ -24,9 +24,9 @@ const fixer = (...a) => { args = a; };
 const horloge = f => { clearInterval(minuteur); minuteur = setInterval(f, 1000); };
 
 // ------------------------------------------------------------ les sceaux
-async function ouvrir(k) {
-  if (!P.payerSceau()) return aller('sceau', k); courant = 'ouverture'; voile.innerHTML = ''; reveiller();
-  await ouvrirSceau({ ecran, jeu, H: A.H, quel: k, tirer: () => P.tirer(k), quitter: () => aller(P.debut() ? 'pas' : 'accueil'), codex: () => aller('codex'), fin: P.debut() ? 'Continuer' : 'Accueil', encore: () => { P.offrandes(); return P.G.sceaux > 0 ? () => P.debut() ? aller('sceau', k) : ouvrir(k) : null; } });
+async function ouvrir(k, n = 1) {
+  if (!P.payerSceaux(n)) return aller('sceau', k); courant = 'ouverture'; voile.innerHTML = ''; reveiller();
+  await ouvrirSceau({ ecran, jeu, H: A.H, quel: k, n, tirer: () => P.tirer(k), quitter: () => aller(P.debut() ? 'pas' : 'accueil'), codex: () => aller('codex'), fin: P.debut() ? 'Continuer' : 'Accueil', encore: () => { P.offrandes(); return P.G.sceaux > 0 ? () => P.debut() ? aller('sceau', k) : ouvrir(k) : null; } });
 }
 
 // ------------------------------------------------------------ les premiers pas, puis la visite. tuto.e : 0 premiers pas, 2 visite à faire, 3 terminé
@@ -38,9 +38,9 @@ function conseiller(nom) {
 const entrer = () => aller(!P.G.nom ? 'bienvenue' : P.debut() ? 'pas' : 'accueil');
 function premierDeck() { const l = P.assurer(); if (l.length) bulle(`Je complète ta collection : ${l.length > 1 ? `${l.length} cartes de plus` : 'une carte de plus'}.`); if (P.G.decks.length) return aller('deck', 0); aller('nomDeck'); }
 function finPas() { P.G.tuto.e = 2; P.G.actif = 0; P.G.t0 = Date.now(); P.garder(); son('victoire'); aller('accueil'); }
-// une leçon jouée sur la table ; « Lire une carte » a sa propre page
-function apprendre(id) { const L = T.lecon(id); if (L.lire) return aller('lireCarte'); const partir = () => aller(P.debut() ? 'pas' : 'tutoriel'); ecole = { L, S: L.table(), partir }; ecole.maitre = T.maitre({ L, passer: P.debut() ? () => reussir(id) : partir, reussir: () => reussir(id) }); classe(); }
-function reussir(id) { const neuf = P.offrir(id, T.lecon(id).don); aller('reussie', id, neuf); }
+// une leçon jouée sur la table
+function apprendre(id) { const L = T.lecon(id); const partir = () => aller(P.debut() ? 'pas' : 'tutoriel'); ecole = { L, S: L.table(), partir }; ecole.maitre = T.maitre({ L, passer: P.debut() ? () => reussir(id) : partir, reussir: () => reussir(id) }); classe(); }
+function reussir(id) { const neuf = P.offrir(id); aller('reussie', id, neuf); }
 function classe() {
   if (combat) combat.detruire(); clearInterval(minuteur); courant = 'ecole'; args = []; voile.innerHTML = ''; ecran.innerHTML = ''; reveiller(); const g = P.G, S = ecole.S; precharger([...new Set(S.j.flatMap(j => [...j.main, ...j.front, ...j.back].filter(Boolean).map(x => x.n)))].flatMap(n => [`art/ill/${n}.webp`, `art/cartes/${n}-0.webp`]));
   combat = lancerCombat({ racine: ecran, H: A.H, sat, sab, etat: S, moi: { nom: g.nom || 'Toi', av: g.av || 'la-louve' }, adv: T.FLAVIA, flou: 0, rapide: g.reg.rapide, regles, guide: ecole.maitre, sauver: s => { ecole.S = s; }, quitter: ecole.partir, compter: a => { if (a.t === 'lien' && !g.liens.includes(a.id)) { g.liens.push(a.id); P.garder(); return true; } return false; }, aider: () => '', fini: () => ecole.maitre.finir() });
@@ -57,7 +57,7 @@ function combattre(c) {
 function reprendre() {
   const { c, S } = P.G.combat; if (combat) { if (combat.etat === S) Object.assign(P.G.combat, { reste: combat.reste, bas: combat.bas }); combat.detruire(); } clearInterval(minuteur); courant = 'combat'; args = []; voile.innerHTML = ''; ecran.innerHTML = ''; reveiller(); const g = P.G; precharger(S.j.flatMap(j => [...new Set([...j.main, ...j.deck].map(x => x.n))]).map(n => `art/ill/${n}.webp`)); precharger(S.j[0].main.map(x => `art/cartes/${x.n}-${Math.min(x.e, D[x.n].v.length - 1)}.webp`));
   combat = lancerCombat({
-    racine: ecran, H: A.H, sat, sab, etat: S, moi: { nom: g.nom, av: g.av }, adv: { nom: c.nom, av: c.av }, flou: P.DIFF[c.diff].flou, rapide: g.reg.rapide, regles, temps: P.TEMPS[c.mode] || 0, depart: g.combat.reste, bas0: g.combat.bas, eclats: c.mode === 'duel' ? P.eclats : null, sauver: (s, x) => { if (g.combat) { Object.assign(g.combat, x, { S: s }); P.garder(); } }, quitter: () => { aller(...c.retour); bulle('Ton combat t’attend dans l’onglet Jouer.'); },
+    racine: ecran, H: A.H, sat, sab, etat: S, moi: { nom: g.nom, av: g.av }, adv: { nom: c.nom, av: c.av }, flou: P.DIFF[c.diff].flou, rapide: g.reg.rapide, regles, temps: P.TEMPS[c.mode] || 0, depart: g.combat.reste, bas0: g.combat.bas, sauver: (s, x) => { if (g.combat) { Object.assign(g.combat, x, { S: s }); P.garder(); } }, quitter: () => { aller(...c.retour); bulle('Ton combat t’attend dans l’onglet Jouer.'); },
     compter: (a, s) => { if (a.t === 'p') P.avancer('poser'); if (a.t === 'g') P.avancer('gardien'); if (a.t === 'lien' && !g.liens.includes(a.id)) { g.liens.push(a.id); P.avancer('lien'); return true; } return false; },
     aider: s => { if (g.stats.combats) return ''; const j = s.j[0]; if (j.tours === 1 && !j.front.some(Boolean)) return 'Glisse un personnage sur une case'; if (j.tours === 1 && s.tour < 3) return 'Garde ta Ferveur ou termine ton tour'; if (j.front.some(x => x?.pret && !x.fait) && j.tours < 4) return 'Touche un guerrier entouré d’or'; return ''; },
     fini: (gagne, s, abandon, bas) => { const tour = s.tour, p0 = c.mode === 'arene' ? g.arene.p : c.mode === 'libre' ? g.solo.p : null; g.combat = null; const dons = P.recompenser(c, gagne, { abandon, bas, max: s.j[1].lpmax }); c.p0 = p0; if (combat) { combat.detruire(); combat = null; } aller('resultat', gagne, dons, c, tour); },

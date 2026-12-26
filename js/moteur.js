@@ -45,7 +45,9 @@ function repartir(s, k, l, n, max, q, seuil) {      // n coups à répartir, max
 }
 const nue = c => ({ u: c.u, n: c.n, e: c.e }), valC = c => { const v = V(c); return perso(c.n) ? D[c.n].et * 100 + v.r * 60 : 150 + v.r * 60; };
 const uneCarte = (s, k, l, q, score, plus = {}) => { const u = choix(s, k, { genre: 'carte', q, o: U(l), z: l.map(nue), ...plus }, score && (u => score(l.find(c => c.u === u)))); return u == null ? null : l.find(c => c.u === u); };
-export const libres = (s, k) => { const o = []; for (const l of L2) for (let c = 0; c < 3; c++) if (!s.j[k][l][c]) o.push([l, c]); return o; };
+// Un soutien se place toujours derrière un guerrier : la case de soutien d'une colonne sans guerrier est fermée.
+export const permis = (s, k, l, c) => l === 'front' || !!s.j[k].front[c];
+export const libres = (s, k) => { const o = []; for (const l of L2) for (let c = 0; c < 3; c++) if (!s.j[k][l][c] && permis(s, k, l, c)) o.push([l, c]); return o; };
 const uneCase = (s, k, q, n) => { const f = libres(s, k); if (!f.length) return null; const r = choix(s, k, { genre: 'case', q, n, o: f.map(([l, c]) => l + c) }); return [r.slice(0, -1), +r.at(-1)]; };
 const unRoyaume = (s, k, o = ['c', 't', 'a']) => { if (s.verrou) return; const b = s.auto[k] ? meilleurRoy(s, k) : 0, r = choix(s, k, { genre: 'royaume', q: 'Choisis le royaume du combat', o }, r => r === b ? 1 : 0); royaume(s, r); };
 
@@ -162,8 +164,8 @@ function blesserLp(s, k, n, att) {
   j.lp -= n; j.perdu += n; if (j.lp <= 0 && G(s, k, 'momie') && !j.dej2 && att) { j.dej2 = 1; j.lp = 100; } j.lp = Math.max(0, j.lp); ev(s, 'lp', { k, n: -n }); if (j.lp <= 0) fin(s, 1 - k); return n;
 }
 // par : le camp qui choisit les cartes défaussées
-function defausser(s, k, n, par = k) {
-  const j = s.j[k]; for (let i = 0; i < n && j.main.length; i++) { const ca = uneCarte(s, par, j.main, par === k ? 'Choisis une carte à défausser' : 'Choisis une carte adverse à défausser', c => par === k ? -valC(c) : valC(c), { zone: par === k ? 'main' : 'adverse', reste: Math.min(n - i, j.main.length) }); j.main.splice(j.main.indexOf(ca), 1); j.def.push(nue(ca)); ev(s, 'defausse', { k, u: ca.u, n: ca.n, e: ca.e }); }
+function defausser(s, k, n, par = k, q = '') {
+  const j = s.j[k]; for (let i = 0; i < n && j.main.length; i++) { const ca = uneCarte(s, par, j.main, q || (par === k ? 'Choisis une carte à défausser' : 'Choisis une carte adverse à défausser'), c => par === k ? -valC(c) : valC(c), { zone: par === k ? 'main' : 'adverse', reste: Math.min(n - i, j.main.length) }); j.main.splice(j.main.indexOf(ca), 1); j.def.push(nue(ca)); ev(s, 'defausse', { k, u: ca.u, n: ca.n, e: ca.e }); }
 }
 const forcer = (s, k, n) => defausser(s, k, n, a_(s, 1 - k, 'sphinx', 3) ? 1 - k : k);
 const hasard = (s, k) => { const j = s.j[k]; return j.main.length ? j.main.splice(Math.floor(alea(s) * j.main.length), 1)[0] : null; };
@@ -289,11 +291,13 @@ function chaos(s, k) {                   // échange de place deux personnages a
   else { const u = choix(s, k, { genre: 'perso', q: 'Échange deux personnages adverses : le premier', o: W.map(z => z[2].u) }); b = [u, choix(s, k, { genre: 'perso', q: 'Et le second', o: W.map(z => z[2].u).filter(z => z !== u), deja: u })]; }
   const p = ou(s, b[0]), q = ou(s, b[1]); permuter(s, adv, p.l, p.c, q.l, q.c, true);
 }
-function deplacerAdv(s, k) { const W = casesAdv(s, k); if (!W.length) return; const adv = 1 - k, u = choix(s, k, { genre: 'perso', q: 'Déplace un personnage adverse', o: W.map(z => z[2].u) }), t = ou(s, u), o = []; for (const l of L2) for (let c = 0; c < 3; c++) if (!(l === t.l && c === t.c) && (!s.j[adv][l][c] || !stable(s, s.j[adv][l][c]))) o.push(l + c); if (!o.length) return; const r = choix(s, k, { genre: 'case', q: 'Vers quelle case ?', o, camp: adv }, s.auto[k] ? parNote(s, k, (z, r) => permuter(z, adv, t.l, t.c, r.slice(0, -1), +r.at(-1), true)) : null); permuter(s, adv, t.l, t.c, r.slice(0, -1), +r.at(-1), true); }
+function deplacerAdv(s, k) { const W = casesAdv(s, k); if (!W.length) return; const adv = 1 - k, u = choix(s, k, { genre: 'perso', q: 'Déplace un personnage adverse', o: W.map(z => z[2].u) }), t = ou(s, u), o = []; for (const [l, c] of versOu(s, adv, t.l, t.c)) if (!s.j[adv][l][c] || !stable(s, s.j[adv][l][c])) o.push(l + c); if (!o.length) return; const r = choix(s, k, { genre: 'case', q: 'Vers quelle case ?', o, camp: adv }, s.auto[k] ? parNote(s, k, (z, r) => permuter(z, adv, t.l, t.c, r.slice(0, -1), +r.at(-1), true)) : null); permuter(s, adv, t.l, t.c, r.slice(0, -1), +r.at(-1), true); }
 export function coutBouge(s, k, x) {
   const j = s.j[k]; if (j.libre || eqs(x, 'eventail-de-plumes') || (E(x, 'raiju', 2) && !j.dej['r' + x.u]) || (mon(x) && a_(s, k, 'abe-no-seimei', 2)) || duo(s, k, 'tsukuyomi', 'susanoo')) return 0; if (G(s, k, 'tsukuyomi') && j.tours % 2) return 0;
   let cr = (a_(s, k, 'mercure', 1) ? 1 : 0) + (a_(s, k, 'tsukuyomi', 1) ? 1 : 0) + (a_(s, k, 'orihime', 2) ? 1 : 0) + (G(s, k, 'amaru') ? 1 : 0); if (s.tc?.n === 'yoru-no-osukuni') cr += s.tc.e > 1 && s.tc.k === k ? 2 : 1; if ((j.dej.mv || 0) < cr) return 0; return V(x).dep + (G(s, 1 - k, 'jorogumo') ? 1 : 0);
 }
+// Les cases où ce personnage peut aller. En soutien, il lui faut un guerrier devant : son propre départ peut laisser la colonne vide.
+export const versOu = (s, k, l, c) => { const o = [], j = s.j[k]; for (const m of L2) for (let d = 0; d < 3; d++) { if (m === l && d === c) continue; const y = j[m][d]; if (y?.statue) continue; if (m === 'back' && !y && !(j.front[d] && !(l === 'front' && d === c))) continue; o.push([m, d]); } return o; };
 export const peutBouger = (s, k, l, c) => { const x = s.j[k][l][c]; return !!x && (!x.bo || !!s.j[k].libre) && !fixe(s, k, l, c) && coutBouge(s, k, x) <= dispo(s.j[k]); };
 function bouger(s, k, de, vers) { const j = s.j[k], x = j[de[0]][de[1]], n = coutBouge(s, k, x); if (n === 0 && !j.libre) { if (E(x, 'raiju', 2) && !j.dej['r' + x.u] && !eqs(x, 'eventail-de-plumes')) j.dej['r' + x.u] = 1; else j.dej.mv = (j.dej.mv || 0) + 1; } payer(s, k, n); x.bo = 1; permuter(s, k, de[0], de[1], vers[0], vers[1]); }
 
@@ -380,7 +384,7 @@ function rituel(s, k, ca) {
     case 'jugement-des-ames': { if (scelle(s, k)) break; const c = uneCarte(s, k, j.def.filter(c => perso(c.n)), 'Choisis un personnage de ta défausse', c => D[c.n].et <= 3 ? valC(c) : 330, { zone: 'defausse' }); if (!c) break; j.def.splice(j.def.indexOf(c), 1); if (D[c.n].et <= 3) enMainDe(s, k, c); else { j.tart.push(c); pioche(s, k, 2); } break; }
     case 'malediction-du-tombeau': { const m = la(s, k, 'momie') ? 2 : 1; if (m > 1) lienVu(s, k, 'k12'); for (let q = 0; q < m; q++) { const t = unPerso(s, k, pers(s, adv).filter(x => !x.maud), 'Qui maudire ?', x => x.pv + vaut(s, x) * .3); if (t) { t.x.maud = { n: 300 }; ev(s, 'maudit', { u: t.x.u }); } } break; }
     case 'inti-raymi': gagner(s, k, 6); break; case 'don-a-la-terre': defausser(s, k, 1); gagner(s, k, 3); pioche(s, k, 1); break;
-    case 'pachakuti': { const mv = []; for (let c = 0; c < 3; c++) { const f = W.front[c], b = W.back[c]; if ((f && stable(s, f)) || (b && stable(s, b)) || (!f && !b)) continue; W.front[c] = b; W.back[c] = f; for (const z of [f, b]) if (z) mv.push(z.u); } ev(s, 'bouge', { k: adv }); for (const u of mv) { perdre(s, u, 100, { k }); const q = ou(s, u); if (q) aBouge(s, adv, q.l, q.c, true); } break; }
+    case 'pachakuti': { const mv = []; for (let c = 0; c < 3; c++) { const f = W.front[c], b = W.back[c]; if (!f || !b || stable(s, f) || stable(s, b)) continue; W.front[c] = b; W.back[c] = f; for (const z of [f, b]) if (z) mv.push(z.u); } ev(s, 'bouge', { k: adv }); for (const u of mv) { perdre(s, u, 100, { k }); const q = ou(s, u); if (q) aBouge(s, adv, q.l, q.c, true); } break; }
     case 'voeu-de-tanabata': chercher(s, k, c => typ(c) === 'Héros', 'Prends un Héros dans ton deck'); break;
     case 'misogi': { const t = unPerso(s, k, pers(s, k), 'Qui purifier ?', x => Math.min(400, x.max - x.pv) + (x.maud || x.stun || x.lie ? 500 : 0)); if (t) { const x = t.x; soin(s, k, x, 400); x.maud = null; x.stun = x.mal = x.ven = x.statue = x.lie = x.dort = x.repue = 0; const g = x.eq.filter(q => q.n === 'gleipnir'); x.eq = x.eq.filter(q => q.n !== 'gleipnir'); for (const q of g) W.def.push(nue(q)); ev(s, 'soin', { u: x.u, n: 0 }); } break; }
     case 'parade-des-cent-demons': j.parade = 200; j.libre = 1; if (s.auto[k]) mirages(s, k); break;
@@ -490,13 +494,15 @@ function pouvoir(s, k) {
 // ------------------------------------------------------------ déroulement
 // joueurs : { g, ge, deck: [[id, éveil], …], lp, auto }
 // avance : Ferveur en plus dès le premier tour ; limite : nombre de tours, puis celui qui a le plus de points de vie gagne (le Duel)
+// La main : quatre cartes au départ, sept au plus à la fin d'un tour. La Ferveur : 2 au premier tour, puis une de plus à chaque tour, jusqu'à 7. Le second joueur a une carte et 1 Ferveur de plus.
+export const MAIN = { depart: 4, limite: 7, avance: 1, second: 1 };
 export function nouvelle({ graine = 1, joueurs, premier = 0, terr = 'a', avance = 0, limite = 0 }) {
   const s = { g: graine | 0, tour: 0, actif: premier, premier, terr, tc: null, verrou: 0, j: [], att: [], dif: [], once: {}, fini: null, auto: joueurs.map(d => d.auto ? 1 : 0), log: null, ch: null, ci: 0, av: avance, lim: limite }; let u = 10;
   for (const [i, d] of joueurs.entries()) {
     const gv = D[d.g].v[Math.min(d.ge || 0, D[d.g].v.length - 1)], j = { gn: d.g, ge: d.ge || 0, gp: gv.r === 5 ? 1 : 0, lp: 0, lpmax: 0, ferv: 0, res: 0, tours: 0, pouv: gv.gar[4], main: [], deck: [], def: [], tart: [], front: [null, null, null], back: [null, null, null], dej: {}, bat: [0, 0, 0], trap: [], piege: [], perdu: 0, ob: 0, fil: 0, cent: 0, liens: {} };
     s.j.push(j); j.lp = j.lpmax = (d.lp || 2000) + gv.gar[5] + (d.g === 'sphinx' ? 500 * (j.gp ? 2 : 1) : 0); j.res = d.g === 'kitsune' ? 1 : 0; j.deck = mel(s, d.deck.map(c => ({ u: ++u, n: c[0], e: c[1] || 0 })));
-    const n = 5 + (i !== premier ? 1 : 0) + (d.g === 'huginn' ? 1 : 0); for (let q = 0; q < n && j.deck.length; q++) j.main.push(j.deck.pop()); const fac = c => perso(c.n) && !V(c).sac && V(c).cout <= 2; if (!j.main.some(fac)) { const q = j.deck.findIndex(fac); if (q >= 0) { const v = j.main.pop(); j.main.push(j.deck[q]); j.deck[q] = v; } }
-    if (d.g === 'setne') { const q = j.deck.findIndex(c => typ(c) === 'Rituel'); if (q >= 0) j.main.push(...j.deck.splice(q, 1)); } if (i !== premier) j.res += 2; j.avant = ['enee', 'pachacamac'].includes(d.g) ? 1 : 0;
+    const n = MAIN.depart + (i !== premier ? 1 : 0) + (d.g === 'huginn' ? 1 : 0); for (let q = 0; q < n && j.deck.length; q++) j.main.push(j.deck.pop()); const fac = c => perso(c.n) && !V(c).sac && V(c).cout <= 2; if (!j.main.some(fac)) { const q = j.deck.findIndex(fac); if (q >= 0) { const v = j.main.pop(); j.main.push(j.deck[q]); j.deck[q] = v; } }
+    if (d.g === 'setne') { const q = j.deck.findIndex(c => typ(c) === 'Rituel'); if (q >= 0) j.main.push(...j.deck.splice(q, 1)); } if (i !== premier) j.res += MAIN.second; j.avant = ['enee', 'pachacamac'].includes(d.g) ? 1 : 0;
   } return s;
 }
 function avant(s, k) {                    // ce qu'un Gardien fait avant le premier tour de son joueur
@@ -505,7 +511,7 @@ function avant(s, k) {                    // ce qu'un Gardien fait avant le prem
   if (G(s, k, 'pachacamac') && !s.auto[k]) { const h = j.deck.splice(-5), r = []; while (h.length) { const c = uneCarte(s, k, h, `Range tes prochaines cartes : la ${r.length + 1}${r.length ? 'e' : 're'} à piocher`, null, { zone: 'deck' }); h.splice(h.indexOf(c), 1); r.unshift(c); } j.deck.push(...r); }
 }
 function debut(s) {
-  const k = s.actif, j = s.j[k], adv = 1 - k, a = s.j[adv]; if (j.avant) avant(s, k); s.tour++; j.tours++; s.chutes = 0; if (s.verrou) s.verrou--; j.ferv = Math.min(7, j.tours + (s.av || 0)); if (j.moitie) { j.ferv = Math.floor(j.ferv / 2); j.moitie = 0; }
+  const k = s.actif, j = s.j[k], adv = 1 - k, a = s.j[adv]; if (j.avant) avant(s, k); s.tour++; j.tours++; s.chutes = 0; if (s.verrou) s.verrou--; j.ferv = Math.min(7, j.tours + MAIN.avance + (s.av || 0)); if (j.moitie) { j.ferv = Math.floor(j.ferv / 2); j.moitie = 0; }
   j.dej = {}; j.bar = j.retour = j.tenir = j.porte = j.parade = j.triomphe = j.caval = j.feu = j.libre = j.perdu = 0; a.perdu = 0;
   for (const x of pers(s, k)) { if (E(x, 'hikoboshi', 2) && !x.fait && x.pret) x.f++; x.m = x.ill = x.garde = x.brume = x.fait = x.fait0 = x.bo = x.bis = x.rab = 0; x.m2 = 1; x.pret = true; for (const q of x.eq) q.vu = 0; } for (const x of pers(s, adv)) { x.fauche = 0; for (const q of x.eq) q.vu = 0; }
   ev(s, 'tour', { k }); if (s.tc?.n === 'titicaca') gagner(s, k, s.tc.e > 1 && s.tc.k === k ? 2 : 1);
@@ -526,14 +532,13 @@ function debut(s) {
   if (G(s, k, 'bennu') && j.chute && j.cent < 2) { j.cent++; gagner(s, k, 1); } j.chute = 0; if (G(s, k, 'djedi') && j.lp < a.lp) soinLp(s, k, 100); if (G(s, k, 'muki') && !j.res && j.cent < 2) { j.cent++; gagner(s, k, 1); } if (G(s, k, 'yacana') && j.res >= 6) soinLp(s, k, 100); if (G(s, k, 'orihime') && j.front[1]) soin(s, k, j.front[1], 100);
 }
 function finTour(s) {
-  const k = s.actif, j = s.j[k]; { const x = q_(s, k, 'amaru', 1); if (x) { if (!x.fait0) gagner(s, k, 1); if (E(x, 'amaru', 2) && soleil(s, k)) { dit(s, x, 2); tousPerd(s, 1 - k, 100, { k, x }, 'front'); } } }
+  const k = s.actif, j = s.j[k]; if (j.main.length > MAIN.limite) defausser(s, k, j.main.length - MAIN.limite, k, `${MAIN.limite} cartes en main au plus : choisis celle que tu défausses`); { const x = q_(s, k, 'amaru', 1); if (x) { if (!x.fait0) gagner(s, k, 1); if (E(x, 'amaru', 2) && soleil(s, k)) { dit(s, x, 2); tousPerd(s, 1 - k, 100, { k, x }, 'front'); } } }
   for (const x of pers(s, k)) { x.imm = 0; if (x.stun > 0 && !--x.stun) x.imm = 1; if (x.dort > 0 && !--x.dort) x.imm = 1; if (x.repue > 0) x.repue--; if (x.lie > 0 && !--x.lie) { const g = x.eq.find(q => q.n === 'gleipnir'); if (g) { x.eq = x.eq.filter(q => q !== g); s.j[1 - k].def.push(nue(g)); } } x.elan = 0; x.mal = 0; x.fauche = 0; if (x.der && x.der < s.tour) { x.der = 0; const t = ou(s, x.u); mort(s, t, null, { force: 1 }); } }
   j.malus = 0; j.libre = 0; if (j.fimbT && !--j.fimbT) j.fimb = 0; j.res = Math.max(j.res, Math.min(plafond(s, k), j.res + j.ferv)); j.ferv = 0; j.main = j.main.map(c => c.rt === s.tour ? nue(c) : c); s.actif = 1 - k; releves(s); if (s.fini == null && s.lim && s.tour >= s.lim && s.j[0].lp !== s.j[1].lp) { ev(s, 'limite'); fin(s, s.j[0].lp > s.j[1].lp ? 0 : 1); } if (s.fini == null) debut(s);
 }
-function releves(s) {                     // un guerrier est tombé : son soutien peut avancer
-  let g = 0; while (s.att.length && s.fini == null && g++ < 12) { const w = s.att.shift(), q = s.j[w.k], b = q.back[w.c]; if (!b || q.front[w.c] || b.statue || b.lie > 0) continue;
-    const va = z => { z.j[w.k].front[w.c] = z.j[w.k].back[w.c]; z.j[w.k].back[w.c] = null; ev(z, 'bouge', { k: w.k, a: z.j[w.k].front[w.c].u, avance: 1 }); aBouge(z, w.k, 'front', w.c, true); };
-    const ok = s.auto[w.k] && s.sim ? 1 : choix(s, w.k, { genre: 'bouton', q: `${D[b.n].nom} avance au front ?`, o: [1, 0], t: ['Avancer', 'Rester en soutien'], sur: b.u }, v => { const z = sim(s); z.att = []; if (v) va(z); return note(z, w.k); }); if (ok) va(s); }
+function releves(s) {                     // une colonne sans guerrier : son soutien avance, toujours et sans choix
+  s.att = []; for (let g = 0; g < 12 && s.fini == null; g++) { let v = null; for (const k of [s.actif, 1 - s.actif]) for (let c = 0; c < 3 && !v; c++) if (!s.j[k].front[c] && s.j[k].back[c]) v = [k, c]; if (!v) return;
+    const [k, c] = v, j = s.j[k], x = j.front[c] = j.back[c]; j.back[c] = null; ev(s, 'bouge', { k, a: x.u, avance: 1 }); aBouge(s, k, 'front', c, true); }
 }
 // Dresser une table à la main, pour les leçons : un personnage déjà posé, prêt à agir.
 export function dresser(s, k, l, c, ca, plus = {}) { const x = inst(s, k, ca); Object.assign(x, { pret: true }, plus); s.j[k][l][c] = x; return x; }
@@ -542,7 +547,7 @@ function suite(s) { releves(s); pontDePies(s); liensVus(s); }
 export function agir(s, a) {
   const k = s.actif, j = s.j[k], adv = 1 - k; if (s.fini != null) return;
   switch (a.t) {
-    case 'p': { const c0 = j.main.find(c => c.u === a.u), n = coutPose(s, k, c0, a.l), ca = enMain(s, k, a.u); payer(s, k, n); if (n < coutC(s, k, c0)) { j.dej.fil = 1; j.fil++; } for (const u of a.sac || []) if (ou(s, u)) sacrifier(s, k, u); let f = [a.l, a.c]; if (j[a.l][a.c]) f = libres(s, k)[0]; if (f) surCase(s, k, ca, ...f); else j.def.push(nue(ca)); break; }
+    case 'p': { const c0 = j.main.find(c => c.u === a.u), n = coutPose(s, k, c0, a.l), ca = enMain(s, k, a.u); payer(s, k, n); if (n < coutC(s, k, c0)) { j.dej.fil = 1; j.fil++; } for (const u of a.sac || []) if (ou(s, u)) sacrifier(s, k, u); let f = [a.l, a.c]; if (j[a.l][a.c] || !permis(s, k, ...f)) f = !j.front[a.c] ? ['front', a.c] : libres(s, k)[0]; if (f) surCase(s, k, ca, ...f); else j.def.push(nue(ca)); break; }
     case 'a': { const c0 = j.main.find(c => c.u === a.u), n = coutC(s, k, c0), ca = enMain(s, k, a.u); payer(s, k, n); j.art1 = 1; if (annule(s, k)) { j.def.push(nue(ca)); break; } const t = ou(s, a.ci); if (!t) { j.def.push(nue(ca)); break; }
       if (ca.n === 'gleipnir') { if (!eqs(t.x, 'oeil-oudjat') && !E(t.x, 'pachacamac', 1) && !eqs(t.x, 'gleipnir') && !((E(t.x, 'fenrir', 2) || E(t.x, 'hervor', 2)) && fureur(s, adv, t.x))) { const n = (ca.e === 1 ? 3 : 2) + (la(s, k, 'tyr') ? 1 : 0); if (la(s, k, 'tyr')) lienVu(s, k, 'k25'); t.x.stun = Math.max(t.x.stun, n); t.x.lie = n; t.x.eq.push({ u: ca.u, n: ca.n, e: ca.e }); ev(s, 'equipe', { u: t.x.u, q: ca.n, qu: ca.u }); } else j.def.push(nue(ca)); } else poserEq(s, k, t.x, ca); break; }
     case 'r': { const c0 = j.main.find(c => c.u === a.u), n = coutC(s, k, c0), ca = enMain(s, k, a.u); payer(s, k, n); rituel(s, k, ca); j.def.push(nue(ca)); break; }
@@ -585,16 +590,22 @@ const valS = (s, x) => x.pv * .5 + V(x).cout * 60 + D[x.n].et * 20 + x.plus + x.
 export function coups(s) {
   const k = s.actif, j = s.j[k], a = s.j[1 - k], o = [], di = dispo(j), vus = new Set(), P = pers(s, k), W = pers(s, 1 - k);
   for (const c of j.main) { const cle = c.n + ':' + c.e + ':' + (c.red || 0) + (c.gra || 0); if (vus.has(cle)) continue; vus.add(cle); if (coutC(s, k, c) > di + (G(s, k, 'mama-ocllo') ? 1 : 0)) continue; const d = D[c.n];
-    if (d.et) { const n = sacN(s, k, c), sac = []; if (n) { const L = P.slice().sort((p, q) => valS(s, p) - (n > 1 && sacV(p) > 1 ? 300 : 0) - valS(s, q) + (n > 1 && sacV(q) > 1 ? 300 : 0)); let t = 0; for (const x of L) { if (t >= n) break; sac.push(x.u); t += sacV(x); } if (t < n) continue; } else if (P.length >= 6) continue;
-      for (const l of L2) { if (coutPose(s, k, c, l) > di) continue; for (let q = 0; q < 3; q++) { const oc = j[l][q]; if (oc && !sac.includes(oc.u)) continue; o.push({ t: 'p', u: c.u, l, c: q, sac }); } } }
+    if (d.et) { const n = sacN(s, k, c), sac = []; if (n) { const L = P.slice().sort((p, q) => valS(s, p) - (n > 1 && sacV(p) > 1 ? 300 : 0) - valS(s, q) + (n > 1 && sacV(q) > 1 ? 300 : 0)); let t = 0; for (const x of L) { if (t >= n) break; sac.push(x.u); t += sacV(x); } if (t < n) continue; } else if (!libres(s, k).length) continue;
+      for (const l of L2) { if (coutPose(s, k, c, l) > di) continue; for (let q = 0; q < 3; q++) { const oc = j[l][q], f = j.front[q]; if (oc && !sac.includes(oc.u)) continue; if (l === 'back' && (!f || sac.includes(f.u))) continue; o.push({ t: 'p', u: c.u, l, c: q, sac }); } } }
     else if (d.type === 'Artefact') { if (coutC(s, k, c) > di) continue; for (const x of ciblesArt(s, k, c)) o.push({ t: 'a', u: c.u, ci: x.u }); } else if (d.type === 'Territoire') { if (coutC(s, k, c) <= di) o.push({ t: 't', u: c.u }); } else if (coutC(s, k, c) <= di && rituelUtile(s, k, c.n)) o.push({ t: 'r', u: c.u }); }
   for (let c = 0; c < 3; c++) { const x = j.front[c]; if (!x) continue; V(x).att.forEach((z, i) => { if (peutAttaquer(s, k, c, i)) for (const [cc, l] of cibles(s, k, c, i)) o.push({ t: 'x', c, i, cc, l }); }); if (ultPret(s, k, c)) o.push({ t: 'u', c }); }
   for (const x of P) for (const q of ultEqPret(s, k, x)) o.push({ t: 'ue', u: x.u, q: q.u });
-  for (const l of L2) for (let c = 0; c < 3; c++) { if (!peutBouger(s, k, l, c)) continue; const n = coutBouge(s, k, j[l][c]); for (const m of L2) for (let d = 0; d < 3; d++) if (!(m === l && d === c) && !j[m][d]?.statue && (!j[m][d] || n === 0)) o.push({ t: 'b', de: [l, c], vers: [m, d] }); }
+  for (const l of L2) for (let c = 0; c < 3; c++) { if (!peutBouger(s, k, l, c)) continue; const n = coutBouge(s, k, j[l][c]); for (const [m, d] of versOu(s, k, l, c)) if (!j[m][d] || n === 0) o.push({ t: 'b', de: [l, c], vers: [m, d] }); }
   for (const e of extras(s, k)) if (e.t !== 'o' || q_(s, k, 'yamata-no-orochi', 2).pv < q_(s, k, 'yamata-no-orochi', 2).max * .6) if (e.t !== 'h' || j.main.length > 2) o.push({ t: e.t }); if (pouvoirPret(s, k)) o.push({ t: 'g' }); return o;
 }
 export const ciblesArt = (s, k, c) => c.n === 'gleipnir' ? pers(s, 1 - k).filter(x => !eqs(x, 'gleipnir') && !x.statue) : pers(s, k).filter(x => !eqs(x, c.n));
-export function rituelUtile(s, k, n) { const j = s.j[k], P = pers(s, k), W = pers(s, 1 - k); switch (n) { case 'jugement-des-ames': return !scelle(s, k) && j.def.some(c => perso(c.n)); case 'malediction-du-tombeau': return W.some(x => !x.maud); case 'misogi': return P.some(x => x.pv < x.max || x.maud || x.stun || x.statue || x.lie); case 'crue-du-nil': return P.some(x => x.pv < x.max); case 'don-a-la-terre': return j.main.length > 1; case 'pachakuti': case 'colere-du-vesuve': return W.length > 0; case 'blot': return P.length > 0; case 'triomphe': case 'parade-des-cent-demons': return s.auto[k] ? j.front.some(x => x && x.pret && !x.fait) : P.length > 0; } return true; }
+// Pourquoi une carte de la main ne peut pas être jouée maintenant. Une réponse vide : elle est jouable, et l'écran l'entoure d'or.
+export function empeche(s, k, c) {
+  const j = s.j[k], d = D[c.n], di = dispo(j), il = n => `Il te manque ${n - di} Ferveur`, n = coutC(s, k, c);
+  if (d.et) { const m = Math.min(n, coutPose(s, k, c, 'back')), q = sacN(s, k, c); if (m > di) return il(m); const t = pers(s, k).reduce((a, x) => a + sacV(x), 0); if (q > t) return q > 1 ? `Il faut ${q} sacrifices` : 'Il faut un personnage à sacrifier'; if (q && n > di && !j.front.some(f => f && t - sacV(f) >= q)) return il(n); if (!q) { const L = libres(s, k); if (!L.length) return 'Aucune place : pose d’abord un guerrier au front, ou attends qu’une case se libère'; if (!L.some(([l]) => coutPose(s, k, c, l) <= di)) return il(n); } return ''; }
+  if (n > di) return il(n); if (d.type === 'Artefact' && !ciblesArt(s, k, c).length) return c.n === 'gleipnir' ? 'Aucun personnage adverse à lier' : 'Aucun personnage pour le porter'; if (d.type === 'Rituel' && !rituelUtile(s, k, c.n)) return 'Rien à faire avec ce Rituel pour l’instant'; return '';
+}
+export function rituelUtile(s, k, n) { const j = s.j[k], P = pers(s, k), W = pers(s, 1 - k); switch (n) { case 'jugement-des-ames': return !scelle(s, k) && j.def.some(c => perso(c.n)); case 'malediction-du-tombeau': return W.some(x => !x.maud); case 'misogi': return P.some(x => x.pv < x.max || x.maud || x.stun || x.statue || x.lie); case 'crue-du-nil': return P.some(x => x.pv < x.max); case 'don-a-la-terre': return j.main.length > 1; case 'pachakuti': return [0, 1, 2].some(c => { const f = s.j[1 - k].front[c], b = s.j[1 - k].back[c]; return f && b && !stable(s, f) && !stable(s, b); }); case 'colere-du-vesuve': return W.length > 0; case 'blot': return P.length > 0; case 'triomphe': case 'parade-des-cent-demons': return s.auto[k] ? j.front.some(x => x && x.pret && !x.fait) : P.length > 0; } return true; }
 // flou : une part de hasard, pour un adversaire moins fort
 export function meilleur(s, flou = 0) {
   const k = s.actif; let b = null, t = note(s, k) + 12; for (const a of coups(s)) { const z = sim(s); agir(z, a); const v = note(z, k) - (a.t === 'b' ? 6 : 0) + (flou ? (Math.random() - .5) * flou : 0); if (v > t) { t = v; b = a; } } return b || { t: 'f' };
