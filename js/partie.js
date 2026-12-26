@@ -166,7 +166,7 @@ export function recompenser(c, gagne, { abandon, bas = 1, max = 1 } = {}) {
   const X = DIFF[c.diff], solo = () => { const e = G.solo; o.push(['maitrise', bouge(e, gagne ? gainSolo(c.diff) : -perteSolo())]); };
   if (c.mode === 'libre') { solo(); don('oboles', gagne ? X.or : 20); if (gagne) { don('ambroisie', X.amb); if (c.entr) G.entr[c.entr] = Math.max(G.entr[c.entr] || 0, c.diff + 1); } }
   if (c.mode === 'etsi') { if (gagne) { const f = (G.etsi[c.mission] || 0) <= c.diff; don('oboles', X.or); don('ambroisie', X.amb); if (c.diff === 4) don('objet', 1); if (f) G.etsi[c.mission] = c.diff + 1; } else don('oboles', 20); }
-  if (c.mode === 'atelier') { solo(); if (gagne) { don('poussiere', X.pous); don('oboles', 50); } else don('poussiere', 1); }
+  if (c.mode === 'atelier') { if (gagne) { don('poussiere', X.pous); don('oboles', 50); } else don('poussiere', 1); }
   if (c.mode === 'arene') { const a = G.arene; o.push(['gloire', bouge(a, gagne ? gainArene(c.temple) : -perteArene(c.temple))]); a.adv = null; don('oboles', gagne ? 100 + 12 * c.temple : 20); }
   if (c.mode === 'duel') { const d = G.duel, n = abandon ? 0 : eclats(bas, max, gagne); if (gagne) { d.serie++; d.record = Math.max(d.record, d.serie); } else d.serie = 0; if (n) { d.e += n; o.push(['eclats', n]); } don('oboles', 10 * n + (gagne ? 10 * Math.min(4, d.serie) : 0)); if (d.e >= DUEL.eclats) { d.e -= DUEL.eclats; don('sceaux', 1); } }
   garder(); return o;
