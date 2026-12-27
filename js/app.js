@@ -8,7 +8,9 @@ FX.lancerFx($('#fx'));
 const zone = h('<div style="position:fixed;visibility:hidden;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)"></div>'); document.body.append(zone);
 const FIXES = ['titre', 'bienvenue', 'pas', 'accueil', 'sceau', 'difficulte', 'arene', 'face', 'duel', 'pantheon', 'fiche', 'eveil', 'jouer', 'deck', 'resultat', 'reussie'];
 function taille(force) {
-  const L = innerWidth, h0 = innerHeight, s = getComputedStyle(zone), k0 = Math.min(L / 390, h0 / 640), H = Math.min(900, h0 / k0), change = Math.abs(H - A.H) > 1; sat = parseFloat(s.paddingTop) / k0 || 0; sab = parseFloat(s.paddingBottom) / k0 || 0; const k = Math.min(L / 390, h0 / H);
+  // Sur iPhone, une app ouverte depuis l'écran d'accueil annonce parfois une hauteur amputée de la barre d'état : on prend celle de l'écran.
+  const L = innerWidth, plein = navigator.standalone === true && L < innerHeight && L === screen.width ? Math.max(screen.width, screen.height) : 0, h0 = plein > innerHeight && plein - innerHeight < 90 ? plein : innerHeight, s = getComputedStyle(zone), k0 = Math.min(L / 390, h0 / 640), H = Math.min(900, h0 / k0), change = Math.abs(H - A.H) > 1; sat = parseFloat(s.paddingTop) / k0 || 0; sab = parseFloat(s.paddingBottom) / k0 || 0; const k = Math.min(L / 390, h0 / H);
+  for (const x of [document.documentElement, document.body]) x.style.height = h0 > innerHeight ? h0 + 'px' : '';
   A.H = H; A.h = Math.max(10, sat); A.p = Math.min(18, sab * .55); const st = jeu.style; st.setProperty('--H', H + 'px'); st.setProperty('--h', A.h + 'px'); st.setProperty('--p', A.p + 'px'); st.setProperty('--p0', sab * .6 + 'px'); st.setProperty('--nav', '62px'); st.transform = `translate(${(L - 390 * k) / 2}px,${(h0 - H * k) / 2}px) scale(${k})`; FX.tailleFx(H, k);
   const actif = document.activeElement?.tagName === 'INPUT'; if ((force || (change && FIXES.includes(courant) && !actif)) && !combat) aller(courant, ...args); else if (change && combat && !actif) { if (courant === 'combat') reprendre(); else if (courant === 'ecole') classe(); }
 }
@@ -16,7 +18,7 @@ let tt; addEventListener('resize', () => { clearTimeout(tt); tt = setTimeout(tai
 
 // ------------------------------------------------------------ navigation
 function aller(nom, ...a) {
-  if (combat) { combat.detruire(); combat = null; } guide?.arreter(); guide = null; clearInterval(minuteur); FX.decor(null); if (nom !== courant) voile.querySelectorAll(':scope>:not(.bulle)').forEach(e => e.remove()); courant = nom; args = a; const e = E[nom](...a); ecran.innerHTML = ''; ecran.append(e); brancher(e); conseiller(nom);
+  if (combat) { combat.detruire(); combat = null; } guide?.arreter(); guide = null; clearInterval(minuteur); FX.decor(null); if (nom !== courant) voile.querySelectorAll(':scope>:not(.bulle)').forEach(e => e.remove()); courant = nom; args = a; const e = E[nom](...a); ecran.innerHTML = ''; ecran.append(e); document.documentElement.classList.toggle('nuit', e.classList.contains('soir')); brancher(e); conseiller(nom);
 }
 function retour(v) { if (!v) return aller(P.debut() ? 'pas' : 'accueil'); const [n, ...r] = v.split(':'); aller(n, ...(n === 'deck' ? [+r[0]] : r)); }
 function brancher(e) { e.querySelectorAll('[data-go]').forEach(b => b.onclick ??= () => { son('tap'); aller(b.dataset.go); }); e.querySelectorAll('[data-retour]').forEach(b => b.onclick = () => { son('tap'); retour(b.dataset.retour); }); }

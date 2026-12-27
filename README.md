@@ -43,7 +43,7 @@ Aucune installation, aucune dépendance : ce sont des fichiers statiques.
 | `art/cartes`, `art/mini` | Les 265 versions des cartes, en grand et en petit |
 | `art/ill` | Les illustrations seules, pour la table |
 | `art/table-*`, `art/fond-*` | La table de chaque royaume, le fond de révélation de chaque rareté |
-| `art/temple`, `art/rang`, `art/guide` | Les dix états du Panthéon, les trente sous-rangs, les cinq poses de Mercure |
+| `art/temple`, `art/rang`, `art/guide` | Les dix états du Panthéon, les trente sous-rangs, Mercure le guide (d'après la peinture d'Andy Mercier) |
 
 La progression reste dans le navigateur du téléphone. Les prix, durées, taux et récompenses sont des chiffres d'essai, réunis dans `js/partie.js`.
 
@@ -51,4 +51,4 @@ La progression reste dans le navigateur du téléphone. Les prix, durées, taux 
 
 Un jeu imaginé par Andy Mercier. Illustrations de Pluton et de Mercure : Andy Mercier.
 
-Emblèmes provisoires et une partie des pictogrammes : [game-icons.net](https://game-icons.net) (Lorc, Delapouite et contributeurs), licence [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Le visage du buste de Mercure part du modèle MakeHuman, versé au domaine public (CC0). Polices Cinzel, Alegreya, Alegreya Sans et Caesar Dressing : licence SIL Open Font.
+Emblèmes provisoires et une partie des pictogrammes : [game-icons.net](https://game-icons.net) (Lorc, Delapouite et contributeurs), licence [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Polices Cinzel, Alegreya, Alegreya Sans et Caesar Dressing : licence SIL Open Font.
