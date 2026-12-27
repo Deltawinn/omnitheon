@@ -1,6 +1,6 @@
 // La lumière qui guide : elle éclaire un endroit de l'écran, montre le geste, et Mercure explique en une phrase.
 import { h, portrait, precharger } from './outils.js'; import { son } from './son.js';
-precharger(['art/guide/visage.webp']);
+precharger(['art/guide/visage-clair.webp']);
 const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // lire() rend ce qu'il faut montrer maintenant : { zones: [élément ou {el, part}], texte, bouton, geste: [élément, élément], bloque, passer }
 export function guider({ hote, H, haut = 8, bas = 8, lire, suite, passer }) {

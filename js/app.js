@@ -18,7 +18,7 @@ let tt; addEventListener('resize', () => { clearTimeout(tt); tt = setTimeout(tai
 
 // ------------------------------------------------------------ navigation
 function aller(nom, ...a) {
-  if (combat) { combat.detruire(); combat = null; } guide?.arreter(); guide = null; clearInterval(minuteur); FX.decor(null); if (nom !== courant) voile.querySelectorAll(':scope>:not(.bulle)').forEach(e => e.remove()); courant = nom; args = a; const e = E[nom](...a); ecran.innerHTML = ''; ecran.append(e); document.documentElement.classList.toggle('nuit', e.classList.contains('soir')); brancher(e); conseiller(nom);
+  if (combat) { combat.detruire(); combat = null; } guide?.arreter(); guide = null; clearInterval(minuteur); FX.decor(null); if (nom !== courant) voile.querySelectorAll(':scope>:not(.bulle)').forEach(e => e.remove()); courant = nom; args = a; const e = E[nom](...a); ecran.innerHTML = ''; ecran.append(e); brancher(e); conseiller(nom);
 }
 function retour(v) { if (!v) return aller(P.debut() ? 'pas' : 'accueil'); const [n, ...r] = v.split(':'); aller(n, ...(n === 'deck' ? [+r[0]] : r)); }
 function brancher(e) { e.querySelectorAll('[data-go]').forEach(b => b.onclick ??= () => { son('tap'); aller(b.dataset.go); }); e.querySelectorAll('[data-retour]').forEach(b => b.onclick = () => { son('tap'); retour(b.dataset.retour); }); }
