@@ -34,14 +34,15 @@ async function ouvrir(k, n = 1) {
 // ------------------------------------------------------------ les premiers pas, puis la visite. tuto.e : 0 premiers pas, 2 visite à faire, 3 terminé
 const montre = (etapes, fin, passer) => { guide?.arreter(); guide = visite({ hote: voile, H: A.H, haut: A.h + 6, bas: 14 + A.p, etapes, fin, passer }); };
 function conseiller(nom) {
-  const t = P.G.tuto; if (nom === 'accueil' && t.e === 2) return montre([...T.VISITE, T.PROFIL, T.PARTIR], () => { t.e = 3; t.vus ||= {}; t.faits.visite = 1; P.garder(); }, () => { t.e = 3; t.faits.visite = 1; P.garder(); });
+  const t = P.G.tuto; if (nom === 'accueil' && t.e === 2) return montre([...T.VISITE, T.PROFIL, T.PARTIR], () => { t.e = 3; t.vus ||= {}; t.faits.visite = 1; P.garder(); });
   if (nom === 'deck' && P.debut() && !t.compose) { t.compose = 1; P.garder(); return montre(T.COMPOSER); } if (t.e !== 3 || !t.vus || t.vus[nom] || !T.CONSEILS[nom] || (nom === 'jouer' && +(P.G.volet ?? 1) !== 1)) return; t.vus[nom] = 1; P.garder(); montre([T.CONSEILS[nom]]);
 }
 const entrer = () => aller(!P.G.nom ? 'bienvenue' : P.debut() ? 'pas' : 'accueil');
 function premierDeck() { const l = P.assurer(); if (l.length) bulle(`Je complète ta collection : ${l.length > 1 ? `${l.length} cartes de plus` : 'une carte de plus'}.`); if (P.G.decks.length) return aller('deck', 0); aller('nomDeck'); }
 function finPas() { P.G.tuto.e = 2; P.G.actif = 0; P.G.t0 = Date.now(); P.garder(); son('victoire'); aller('accueil'); }
 // une leçon jouée sur la table
-function apprendre(id) { const L = T.lecon(id); const partir = () => aller(P.debut() ? 'pas' : 'tutoriel'); ecole = { L, S: L.table(), partir }; ecole.maitre = T.maitre({ L, passer: P.debut() ? () => reussir(id) : partir, reussir: () => reussir(id) }); classe(); }
+function apprendre(id) { const L = T.lecon(id); const partir = () => aller(P.debut() ? 'pas' : 'tutoriel'); ecole = { L, S: L.table(), partir }; ecole.maitre = T.maitre({ L, passer: P.debut() ? null : partir,           // les premiers pas ne se passent pas : le jeu ne s'ouvre qu'après les huit leçons
+     reussir: () => reussir(id) }); classe(); }
 function reussir(id) { const neuf = P.offrir(id); aller('reussie', id, neuf); }
 function classe() {
   if (combat) combat.detruire(); clearInterval(minuteur); courant = 'ecole'; args = []; voile.innerHTML = ''; ecran.innerHTML = ''; reveiller(); const g = P.G, S = ecole.S; precharger([...new Set(S.j.flatMap(j => [...j.main, ...j.front, ...j.back].filter(Boolean).map(x => x.n)))].flatMap(n => [`art/ill/${n}.webp`, `art/cartes/${n}-0.webp`]));
