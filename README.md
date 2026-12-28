@@ -36,6 +36,7 @@ Aucune installation, aucune dépendance : ce sont des fichiers statiques.
 | `js/combat.js` | La table, les gestes et la mise en scène |
 | `js/ecrans.js` | Tous les autres écrans |
 | `js/sceau.js`, `js/ruban.js` | L'ouverture d'un ou de plusieurs sceaux, le ruban des cartes |
+| `js/manier.js` | La carte en main : on l'incline du doigt, avec les reflets selon la rareté |
 | `js/partie.js` | La progression, les récompenses, les adversaires, les chances des sceaux |
 | `js/tutoriel.js`, `js/guide.js` | Les huit leçons, et Mercure qui montre le geste |
 | `js/app.js` | Le démarrage et la mise à l'échelle |

@@ -23,6 +23,8 @@ export const possede = id => (G.col[id]?.ex.length || 0) + (G.col[id]?.d || 0), 
 export function recevoir(id) { const n = !G.col[id], c = G.col[id] ||= { ex: [], d: 0 }; if (c.ex.length < 2) c.ex.push(0); else c.d++; return { neuve: n, d: c.d, ex: c.ex.length }; }
 const tri = id => G.col[id].ex.sort((a, b) => b - a), estPerso = id => D[id].et > 0;
 export const meilleur = id => G.col[id]?.ex.length ? (estPerso(id) || D[id].type === 'Territoire' ? Math.max(...G.col[id].ex) : G.col[id].ex[0]) : 0;
+// l'apparence d'un éveil reste cachée tant qu'aucun exemplaire ne l'a atteinte
+export const vu = (id, e) => !e || !!G.col[id]?.ex.some(x => D[id].type === 'Artefact' ? x === e : x >= e);
 // Ce qu'il faut pour faire progresser une carte. Un personnage s'éveille, un Artefact s'enchante, un Territoire s'améliore.
 export const PALIER = [0, 3, 5], NECTAR = [0, 15, 40, 100, 250], FORGE = [30, 60, 120, 120, 120];           // ambroisie selon la rareté atteinte ; poussière d’or selon la rareté de l’Artefact
 export function progres(id, choixE) {
