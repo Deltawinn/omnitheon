@@ -62,9 +62,9 @@ export const TESTS = {
   k06: (s, k) => porteE(s, k, 'enee', 'rameau-d-or'), k07: (s, k) => porteE(s, k, 'ammit', 'plume-de-maat'), k08: (s, k) => porteE(s, k, 'setne', 'livre-de-thot'), k09: (s, k) => duo(s, k, 'sekhmet', 'bennu'), k10: (s, k) => col2(s, k, 'djedi', 'sphinx') >= 0,
   k11: (s, k) => col2(s, k, 'sobek', 'ammit') >= 0, k13: (s, k) => col2(s, k, 'inti', 'amaru') >= 0, k14: (s, k) => la(s, k, 'kuntur') && la(s, k, 'puma') && la(s, k, 'amaru'), k15: (s, k) => col2(s, k, 'manco-capac', 'mama-ocllo') >= 0, k16: (s, k) => duo(s, k, 'manco-capac', 'ayar-cachi'),
   k17: (s, k) => duo(s, k, 'geant-de-tiwanaku', 'pachacamac'), k18: (s, k) => col2(s, k, 'orihime', 'hikoboshi') >= 0, k19: (s, k) => col2(s, k, 'abe-no-seimei', 'kitsune') >= 0, k20: (s, k) => pers(s, k).some(tresors), k21: (s, k) => porteE(s, k, 'yamato-takeru', 'kusanagi'),
-  k22: (s, k) => duo(s, k, 'tsukuyomi', 'susanoo'), k23: (s, k) => col2(s, k, 'jorogumo', 'orihime') >= 0, k24: (s, k) => duo(s, k, 'huginn', 'sleipnir'), k26: (s, k) => porteE(s, k, 'thor', 'mjollnir'), k27: (s, k) => porteE(s, k, 'hervor', 'tyrfing'),
-  k28: (s, k) => la(s, k, 'fenrir') && la(s, k, 'jormungandr') && la(s, k, 'sleipnir'), k29: (s, k) => col2(s, k, 'sigurd', 'brynhild') >= 0, k30: (s, k) => col2(s, k, 'sphinx', 'cerbere') >= 0, k31: (s, k) => col2(s, k, 'sekhmet', 'inti') >= 0, k32: (s, k) => col2(s, k, 'apophis', 'fenrir') >= 0, k33: serpents,
-  k34: (s, k) => duo(s, k, 'romulus', 'manco-capac'), k35: (s, k) => col2(s, k, 'orihime', 'mama-ocllo') >= 0, k36: (s, k) => col2(s, k, 'pegase', 'sleipnir') >= 0, k37: (s, k) => duo(s, k, 'raiju', 'thor'), k38: (s, k) => col2(s, k, 'huatyacuri', 'kitsune') >= 0,
+  k22: (s, k) => duo(s, k, 'tsukuyomi', 'susanoo'), k23: (s, k) => col2(s, k, 'jorogumo', 'orihime') >= 0, k24: (s, k) => duo(s, k, 'huginn', 'eikthyrnir'), k26: (s, k) => porteE(s, k, 'thor', 'mjollnir'), k27: (s, k) => porteE(s, k, 'hervor', 'tyrfing'),
+  k28: (s, k) => la(s, k, 'fenrir') && la(s, k, 'jormungandr'), k29: (s, k) => col2(s, k, 'sigurd', 'brynhild') >= 0, k30: (s, k) => col2(s, k, 'sphinx', 'cerbere') >= 0, k31: (s, k) => col2(s, k, 'sekhmet', 'inti') >= 0, k32: (s, k) => col2(s, k, 'apophis', 'fenrir') >= 0, k33: serpents,
+  k34: (s, k) => duo(s, k, 'romulus', 'manco-capac'), k35: (s, k) => col2(s, k, 'orihime', 'mama-ocllo') >= 0, k36: (s, k) => col2(s, k, 'pegase', 'eikthyrnir') >= 0, k37: (s, k) => duo(s, k, 'raiju', 'thor'), k38: (s, k) => col2(s, k, 'huatyacuri', 'kitsune') >= 0,
   ...Object.fromEntries(RIV.map(([a, b], i) => ['k' + (39 + i), (s, k) => [0, 1, 2].some(c => { const f = s.j[k].front[c]?.n, g = s.j[1 - k].front[c]?.n; return (f === a && g === b) || (f === b && g === a); })])),
 };
 const tresors = x => !!(eqs(x, 'kusanagi') && eqs(x, 'miroir-de-yata') && eqs(x, 'magatama'));
@@ -86,7 +86,7 @@ export function supD(s, k, c, b, g, y) {        // dégâts que le soutien b ajo
   const S = v => SU(b, v); let d = 0;
   switch (b.n) {
     case 'ammit': case 'romulus': case 'hercule': case 'mercure': case 'ayar-cachi': case 'apophis': case 'manco-capac': case 'yamata-no-orochi': case 'susanoo': case 'thor': case 'tyr': case 'jorogumo': case 'abe-no-seimei': case 'oni': d = S(200); break; case 'sekhmet': d = S(300); break;
-    case 'sinouhe': case 'setne': case 'djedi': case 'raiju': case 'yamato-takeru': case 'sleipnir': case 'harpie': case 'meduse': d = S(100); break; case 'muki': case 'inti': case 'pegase': d = 100 * kk(b) * mul(b); break;
+    case 'sinouhe': case 'setne': case 'djedi': case 'raiju': case 'yamato-takeru': case 'eikthyrnir': case 'harpie': case 'meduse': d = S(100); break; case 'muki': case 'inti': case 'pegase': d = 100 * kk(b) * mul(b); break;
     case 'kuntur': d = S(soleil(s, k) ? 200 : 100); break; case 'geant-de-tiwanaku': d = S(s.j[k].res === 0 ? 200 : 100); break; case 'huatyacuri': d = S(y && D[y.n].et > D[b.n].et ? 200 : 100); break;
     case 'hikoboshi': d = S(b.m ? 200 : 100); break; case 'tsukuyomi': d = 200 * mul(b); break; case 'huginn': d = S(div(g) ? 200 : 100); break;
     case 'fenrir': d = S(fureur(s, k, g) ? 300 : 200); break; case 'bodvar-bjarki': d = S(fureur(s, k, g) ? 200 : 100); break; case 'hervor': d = S(g.eq.length ? 200 : 100); break; case 'sigurd': d = S(y && mon(y) ? 200 : 100); break;
@@ -213,9 +213,9 @@ function mort(s, t, by, o = {}) {
   j[l][c] = null; x.pv = 0; ev(s, 'mort', { u: x.u, k, l, c, ban: !!ban }); if (l === 'front' && j.back[c]) s.att.push({ k, c });
   if (x.maud) x.maud = null;
   if (ban) { j.tart.push(nue(x)); quitter(s, k, x, true); if (s.tc?.n === 'decheret' && s.tc.e > 1 && s.tc.k !== k) soinLp(s, 1 - k, 100); chute(s, k, x, l, c, true); return tueur(s, 1 - k, by, x); } j.vainq = by?.x?.u;
-  const ra = eqs(x, 'rameau-d-or'), sl = !ra && pers(s, k).find(z => E(z, 'sleipnir', 2) && !s.once['he' + z.u]);
+  const ra = eqs(x, 'rameau-d-or'), sl = !ra && pers(s, k).find(z => E(z, 'eikthyrnir', 2) && !s.once['he' + z.u]);
   if (ra) { const plus = ra.e > 1 ? { red: 2, sm: 1 } : {}; if (ra.e === 1) { for (const q of x.eq) if (q.n !== 'rameau-d-or' && q.n !== 'gleipnir') enMainDe(s, k, q); x.eq = x.eq.filter(q => q.n === 'rameau-d-or' || q.n === 'gleipnir'); } enMainDe(s, k, x, plus); if (x.n === 'enee') { lienVu(s, k, 'k06'); reprendre(s, k, z => perso(z.n), 'Énée ramène un personnage de ta défausse'); } quitter(s, k, x, true); }
-  else if (sl && choix(s, k, { genre: 'bouton', q: `Sleipnir ramène ${D[x.n].nom} dans ta main ?`, o: [1, 0], t: ['Ramener', 'Laisser tomber'] }, v => v ? D[x.n].et >= 4 ? 1 : -1 : 0)) { s.once['he' + sl.u] = 1; dit(s, sl, 2); enMainDe(s, k, x); quitter(s, k, x, true); }
+  else if (sl && choix(s, k, { genre: 'bouton', q: `Eikthyrnir ramène ${D[x.n].nom} dans ta main ?`, o: [1, 0], t: ['Ramener', 'Laisser tomber'] }, v => v ? D[x.n].et >= 4 ? 1 : -1 : 0)) { s.once['he' + sl.u] = 1; dit(s, sl, 2); enMainDe(s, k, x); quitter(s, k, x, true); }
   else { j.def.push(nue(x)); quitter(s, k, x, true); outre(s, k, l, c, x, by); }
   chute(s, k, x, l, c); tueur(s, 1 - k, by, x);
 }
@@ -257,14 +257,14 @@ const meilleurRoy = (s, k) => { let b = s.terr, t = -1; for (const r of ['c', 't
 function surCase(s, k, ca, l, c, pv) { const x = inst(s, k, ca); if (pv) x.pv = Math.min(pv, x.max); s.j[k][l][c] = x; ev(s, 'pose', { k, u: x.u, l, c }); arrivee(s, k, l, c); return x; }
 function arrivee(s, k, l, c) {
   const x = s.j[k][l][c], j = s.j[k], adv = 1 - k;
-  if (a_(s, k, 'inti', 3) && her(x)) x.pret = true; if (l === 'front' && sout(s, k, c).some(b => b.n === 'sleipnir' || b.n === 'mercure')) x.pret = true; if (E(x, 'camille', 1) || j.caval) x.pret = true; if (G(s, k, 'sleipnir') && !j.prem) x.pret = true; j.prem = 1;
+  if (a_(s, k, 'inti', 3) && her(x)) x.pret = true; if (l === 'front' && sout(s, k, c).some(b => b.n === 'eikthyrnir' || b.n === 'mercure')) x.pret = true; if (E(x, 'camille', 1) || j.caval) x.pret = true; if (G(s, k, 'eikthyrnir') && !j.prem) x.pret = true; j.prem = 1;
   if (V(x).ef.length < 1) return; const W = pers(s, adv);
   if (E(x, 'imhotep', 1)) { const b = pers(s, k).filter(y => y.pv < y.max); if (b.length) { dit(s, x, 1); const z = unPerso(s, k, b, 'Qui regagne 400 PV ?', y => Math.min(400, y.max - y.pv) + y.pv * .01); soin(s, k, z.x, 400); } }
   if (E(x, 'setne', 1) && !scelle(s, k)) { const d = s.j[adv].def, l0 = d.filter(z => ['Artefact', 'Rituel'].includes(typ(z))); if (l0.length) { dit(s, x, 1); const z = uneCarte(s, k, l0, 'Vole un Artefact ou un Rituel', valC, { zone: 'defausse' }); d.splice(d.indexOf(z), 1); enMainDe(s, k, z); } }
   if (E(x, 'djedi', 2)) { const z = W.filter(mon); if (z.length) { dit(s, x, 2); immo(s, unPerso(s, k, z, 'Quel Monstre immobiliser pendant deux tours ?', y => vaut(s, y)).x, 2); } }
   if (E(x, 'muki', 1)) { dit(s, x, 1); if (choix(s, k, { genre: 'bouton', q: 'Le marché de Muki', o: ['p', 'm'], t: ['Ajouter 1 Ferveur à ta réserve', 'L’adversaire en perd 2'] }, v => v === 'm' ? s.j[adv].res >= 2 ? 1 : 0 : .5) === 'm') vider(s, adv, 2); else gagner(s, k, 1); }
   if (E(x, 'huatyacuri', 1) && s.j[adv].main.length > j.main.length) { dit(s, x, 1); pioche(s, k, 2); } if (E(x, 'inti', 1)) { dit(s, x, 1); gagner(s, k, 3); } if (E(x, 'susanoo', 1)) { dit(s, x, 1); chaos(s, k); } if (E(x, 'huginn', 1)) { dit(s, x, 1); pioche(s, k, 1); }
-  if (E(x, 'sleipnir', 1) && !s.verrou) { dit(s, x, 1); unRoyaume(s, k); } if (E(x, 'hervor', 1)) { dit(s, x, 1); chercher(s, k, z => typ(z) === 'Artefact', 'Prends un Artefact dans ton deck'); } if (E(x, 'brynhild', 1)) { dit(s, x, 1); reprendreDernier(s, k); }
+  if (E(x, 'eikthyrnir', 1) && !s.verrou) { dit(s, x, 1); unRoyaume(s, k); } if (E(x, 'hervor', 1)) { dit(s, x, 1); chercher(s, k, z => typ(z) === 'Artefact', 'Prends un Artefact dans ton deck'); } if (E(x, 'brynhild', 1)) { dit(s, x, 1); reprendreDernier(s, k); }
   if (E(x, 'tyr', 1) && W.some(y => !y.imm && !y.statue) && x.pv > 400) { const z = unPerso(s, k, W.filter(y => !y.imm && !y.statue), 'Perdre 400 PV pour immobiliser qui, pendant deux tours ?', y => vaut(s, y) - 700, { libre: 1, non: 'Garder ses PV' }); if (z) { dit(s, x, 1); x.pv -= 400; ev(s, 'perd', { u: x.u, n: 400 }); immo(s, z.x, 2); } }
   if (E(x, 'lemure', 1)) { const z = s.j[adv].front.filter(Boolean); if (z.length) { dit(s, x, 1); const t = unPerso(s, k, z, 'Qui hanter ?', y => V(y).att.at(-1)[2]); t.x.mal = (t.x.mal || 0) + 300; } }
   if (E(x, 'enee', 2)) reprendre(s, k, z => typ(z) === 'Artefact', 'Reprends un Artefact de ta défausse'); if (E(x, 'mercure', 2)) { const z = hasard(s, adv); if (z) { dit(s, x, 2); enMainDe(s, k, z); } } if (E(x, 'pluton', 3) && !s.verrou) { dit(s, x, 3); unRoyaume(s, k, ['c', 'a']); }
@@ -304,7 +304,7 @@ function bouger(s, k, de, vers) { const j = s.j[k], x = j[de[0]][de[1]], n = cou
 // ------------------------------------------------------------ l'attaque
 const forte = (x, i) => i === V(x).att.length - 1 && V(x).att.length > 1;
 export function cibles(s, k, c, i) {     // colonnes et lignes que ce guerrier peut viser
-  const x = s.j[k].front[c], a = s.j[1 - k], o = [[c, 'front']]; if (E(x, 'cerbere', 1) && forte(x, i)) return o; const adj = sout(s, k, c).some(b => b.n === 'pegase'), tout = E(x, 'pegase', 2) || (G(s, k, 'pegase') && c === 1) || ((x.n === 'pegase' || x.n === 'sleipnir') && col2(s, k, 'pegase', 'sleipnir') === c);
+  const x = s.j[k].front[c], a = s.j[1 - k], o = [[c, 'front']]; if (E(x, 'cerbere', 1) && forte(x, i)) return o; const adj = sout(s, k, c).some(b => b.n === 'pegase'), tout = E(x, 'pegase', 2) || (G(s, k, 'pegase') && c === 1) || ((x.n === 'pegase' || x.n === 'eikthyrnir') && col2(s, k, 'pegase', 'eikthyrnir') === c);
   for (let d = 0; d < 3; d++) if (d !== c && (tout || (adj && Math.abs(d - c) === 1))) o.push([d, 'front']); if (E(x, 'yamato-takeru', 1) && a.back[c] && a.front[c]) o.push([c, 'back']); return o;
 }
 export const peutAttaquer = (s, k, c, i) => { const x = s.j[k].front[c]; if (!x || !x.pret || x.stun || x.statue || x.dort || x.repue || (i != null && !V(x).att[i])) return false; if (!x.fait) return i == null || coutAtt(s, k, c, i) <= dispo(s.j[k]); return !!x.bis && !i; };
@@ -361,7 +361,7 @@ function poserEq(s, k, x, q0, passe) {
 }
 export const coutC = (s, k, ca) => {
   if (ca.gra === s.tour) return 0; const d = D[ca.n], j = s.j[k]; let n = V(ca).cout - (ca.red || 0);
-  if (d.type === 'Divinité') { let l = 0; for (const x of pers(s, k)) { const q = eqs(x, 'livre-de-thot'); if (q) l = Math.max(l, q.e === 1 ? 2 : 1); } n -= l; if (G(s, 1 - k, 'geant-de-tiwanaku')) n++; if (col2(s, k, 'manco-capac', 'mama-ocllo') >= 0) n -= 2; if (duo(s, k, 'huginn', 'sleipnir')) n--; }
+  if (d.type === 'Divinité') { let l = 0; for (const x of pers(s, k)) { const q = eqs(x, 'livre-de-thot'); if (q) l = Math.max(l, q.e === 1 ? 2 : 1); } n -= l; if (G(s, 1 - k, 'geant-de-tiwanaku')) n++; if (col2(s, k, 'manco-capac', 'mama-ocllo') >= 0) n -= 2; if (duo(s, k, 'huginn', 'eikthyrnir')) n--; }
   if (d.type === 'Rituel') { if (a_(s, k, 'setne', 2)) n--; if (G(s, 1 - k, 'abe-no-seimei')) n++; } if (d.type === 'Artefact') { if (G(s, k, 'fafnir')) n--; if (G(s, 1 - k, 'abe-no-seimei')) n++; if (G(s, k, 'hervor') && !j.art1) n = 0; } return Math.max(0, n); };
 export const coutPose = (s, k, ca, l) => { const n = coutC(s, k, ca), j = s.j[k]; return n > 0 && l === 'back' && perso(ca.n) && G(s, k, 'mama-ocllo') && j.fil < 3 && !j.dej.fil ? n - 1 : n; };
 export const sacN = (s, k, ca) => ca.gra === s.tour ? 0 : Math.max(0, V(ca).sac - (ca.sm || 0) - (D[ca.n].type === 'Divinité' && a_(s, k, 'manco-capac', 1) ? 1 : 0));
@@ -483,7 +483,7 @@ function pouvoir(s, k) {
     case 'oni': for (const y of F) y.elan += 300; ev(s, 'elan', { k }); break; case 'jorogumo': chaos(s, k); break; case 'yamata-no-orochi': for (let i = 0; i < 8; i++) { const W = pers(s, adv).concat(pers(s, k)); if (W.length) perdre(s, W[Math.floor(alea(s) * W.length)].u, 100 * g, by); } break;
     case 'orihime': for (const y of pers(s, k)) soin(s, k, y, 200); break; case 'hikoboshi': j.libre = 1; if (s.auto[k]) mirages(s, k); break; case 'yamato-takeru': j.feu = 1; ev(s, 'elan', { k }); break; case 'abe-no-seimei': j.sceau = 1; ev(s, 'garde', { k }); break;
     case 'susanoo': a[t.l][t.c] = null; ev(s, 'part', { u, k: adv }); quitter(s, adv, x); enMainDe(s, adv, x); if (t.l === 'front' && a.back[t.c]) s.att.push({ k: adv, c: t.c }); break; case 'tsukuyomi': case 'lemure': a.malus = 200 * g; ev(s, 'gel', { k: adv }); break;
-    case 'huginn': pioche(s, k, 2); break; case 'draugr': reprendre(s, k, c => perso(c.n) && D[c.n].et <= 3, 'Qui reprendre ?'); break; case 'sleipnir': unRoyaume(s, k); for (const y of F) if (natif(s, k, y)) y.elan += 200; break; case 'fafnir': reprendre(s, k, c => typ(c) === 'Artefact', 'Quel Artefact reprendre ?'); break; case 'fenrir': tousPerd(s, adv, 100 * g, by); break;
+    case 'huginn': pioche(s, k, 2); break; case 'draugr': reprendre(s, k, c => perso(c.n) && D[c.n].et <= 3, 'Qui reprendre ?'); break; case 'eikthyrnir': unRoyaume(s, k); for (const y of F) if (natif(s, k, y)) y.elan += 200; break; case 'fafnir': reprendre(s, k, c => typ(c) === 'Artefact', 'Quel Artefact reprendre ?'); break; case 'fenrir': tousPerd(s, adv, 100 * g, by); break;
     case 'jormungandr': immo(s, x, 1); break; case 'bodvar-bjarki': for (const y of F) { y.elan += 400; perdre(s, y.u, 100, null); } break; case 'hervor': chercher(s, k, c => typ(c) === 'Artefact', 'Prends un Artefact dans ton deck'); break; case 'brynhild': reprendreDernier(s, k); reprendreDernier(s, k); break; case 'sigurd': j.piege.push(cc); break;
     case 'tyr': if (x.fait) x.fait = 0; else x.rab = 1; ev(s, 'force', { u }); break; case 'la-louve': soin(s, k, x, 300); break; case 'harpie': gagner(s, k, vider(s, adv, 2)); break; case 'pegase': soin(s, k, x, t.l === 'front' && t.c === 1 ? 600 : 300); break; case 'meduse': immo(s, x, 2); break; case 'cerbere': tousPerd(s, adv, 100 * g, by, 'front'); break;
     case 'camille': j.caval = 1; ev(s, 'elan', { k }); break; case 'enee': { const n = j.main.length; while (j.main.length) { const c = j.main.pop(); j.def.push(nue(c)); ev(s, 'defausse', { k, u: c.u, n: c.n, e: c.e }); } pioche(s, k, n + 2); break; } case 'romulus': { const c = uneCarte(s, k, j.main.filter(c => perso(c.n) && D[c.n].et <= 3), 'Qui poser sans rien payer ?', valC, { zone: 'main', an: 1 }), f = uneCase(s, k, `Où poser ${D[c.n].nom} ?`, c.n); enMain(s, k, c.u); surCase(s, k, c, ...f); break; }

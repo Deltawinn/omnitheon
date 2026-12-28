@@ -17,7 +17,7 @@ Bêta 6, 26 décembre 2026 : le premier set, Éclipse Divine, jouable en entier 
 - Gagner des ressources à chaque combat, sans limite par jour : quelques oboles même après une défaite, rien après un abandon.
 - Ranger ses cartes dans le Codex, les éveiller, les enchanter, composer ses decks de 40 cartes et leur donner le nom qu'on veut.
 
-Pas encore là : le mode Histoire et What If (donc les objets de Prime), la boutique, les vrais adversaires en ligne. Les emblèmes des cartes sont provisoires, sauf Pluton et Mercure.
+Pas encore là : le mode Histoire et What If (donc les objets de Prime), la boutique, les vrais adversaires en ligne. Les cartes 1 à 44 et Pluton ont leurs illustrations définitives ; une version Légendaire ou Prime qui n'a pas encore la sienne garde l'illustration de la carte. Les emblèmes des cartes 45 à 100 sont provisoires, sauf Pluton.
 
 ## Le lancer
 
@@ -41,7 +41,7 @@ Aucune installation, aucune dépendance : ce sont des fichiers statiques.
 | `js/app.js` | Le démarrage et la mise à l'échelle |
 | `js/fx.js`, `js/son.js` | Les effets et les sons, tous dessinés ou synthétisés par le code |
 | `art/cartes`, `art/mini` | Les 265 versions des cartes, en grand et en petit |
-| `art/ill` | Les illustrations seules, pour la table |
+| `art/ill` | Les illustrations seules, pour la table et les médaillons ; `REG`, dans `js/outils.js`, dit où regarder dans chacune |
 | `art/table-*`, `art/fond-*` | La table de chaque royaume, le fond de révélation de chaque rareté |
 | `art/temple`, `art/rang`, `art/guide` | Les dix états du Panthéon, les trente sous-rangs, Mercure le guide (d'après la peinture d'Andy Mercier) |
 
@@ -49,6 +49,6 @@ La progression reste dans le navigateur du téléphone. Les prix, durées, taux 
 
 ## Crédits
 
-Un jeu imaginé par Andy Mercier. Illustrations de Pluton et de Mercure : Andy Mercier.
+Un jeu imaginé par Andy Mercier. Illustrations des cartes 1 à 44 et de Pluton : Andy Mercier.
 
 Emblèmes provisoires et une partie des pictogrammes : [game-icons.net](https://game-icons.net) (Lorc, Delapouite et contributeurs), licence [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Polices Cinzel, Alegreya, Alegreya Sans et Caesar Dressing : licence SIL Open Font.
