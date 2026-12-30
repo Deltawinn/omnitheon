@@ -440,7 +440,7 @@ function monde(s, k, x, l, c) {          // une variante arrive : sa loi s'impos
     case 'wi-thor': dit(s, x, 1); tousPerd(s, adv, 300, by, 'front'); break;
     case 'wi-sekhmet': dit(s, x, 1); for (const y of pers(s, adv)) if (y.pv < y.max) perdre(s, y.u, 300, by); break;
     case 'wi-tsukuyomi': dit(s, x, 1); for (const y of pers(s, k)) soin(s, k, y, 500); pioche(s, k, 1); break;
-    case 'wi-pachacamac': dit(s, x, 1); if (choix(s, k, { genre: 'bouton', q: 'Quel visage montre-t-il ?', o: [0, 1], t: ['La terre : chaque guerrier adverse perd 300 PV', 'L’oracle : pioche deux cartes'] }, v => v ? 2 - j.main.length * .4 : s.j[adv].front.filter(Boolean).length)) pioche(s, k, 2); else tousPerd(s, adv, 300, by, 'front'); break;
+    case 'wi-pachacamac': dit(s, x, 1); if (choix(s, k, { genre: 'bouton', q: 'Quel visage montre-t-il ?', o: [0, 1], t: ['La terre : chaque guerrier adverse perd 300 PV', 'L’oracle : pioche deux cartes'] }, v => v ? 2 - s.j[k].main.length * .4 : s.j[adv].front.filter(Boolean).length)) pioche(s, k, 2); else tousPerd(s, adv, 300, by, 'front'); break;
   }
 }
 const mirages = (s, k) => { for (const x of pers(s, k)) { const q = ou(s, x.u); if (q && !x.m) { x.m = 1; x.m2 = a_(s, k, 'tsukuyomi', 2) ? 2 : 1; if (!muet(s, k)) for (let i = 0; i < x.m2; i++) mirage(s, k, q.l, q.c, x); } } };
@@ -569,7 +569,7 @@ function avant(s, k) {                    // ce qu'un Gardien fait avant le prem
   if (G(s, k, 'pachacamac') && !s.auto[k]) { const h = j.deck.splice(-5), r = []; while (h.length) { const c = uneCarte(s, k, h, `Range tes prochaines cartes : la ${r.length + 1}${r.length ? 'e' : 're'} à piocher`, null, { zone: 'deck' }); h.splice(h.indexOf(c), 1); r.unshift(c); } j.deck.push(...r); }
 }
 // Histoire : la règle d'une nuit (regle), et l'accusé qui change de règle à la moitié de ses points de vie (boss).
-// regle : { n, qui }. hiver : 1 Ferveur de moins par tour. mortiers : chaque Artefact fait perdre 100 PV à son porteur. voleur : à son tour, l'adversaire échange une carte au hasard. barque : tenir jusqu'à la limite de tours. autre : la variante qui entre au quatrième tour adverse.
+// regle : { n, qui }. hiver : 1 Ferveur de moins par tour. mortiers : chaque Artefact fait perdre 100 PV à son porteur. voleur : à son tour, l'adversaire échange une carte au hasard. barque : tenir jusqu'à la limite de tours. autre : la variante qui entre au tour t de l'adversaire, le sixième sauf mention contraire.
 function phase(s) {                      // l'accusé passe la moitié de ses points de vie
   const k = s.boss.k, j = s.j[k], a = s.j[1 - k]; s.boss = { ...s.boss, ph: 1 }; ev(s, 'phase', { k, n: s.boss.n });
   switch (s.boss.n) { case 'apophis': gagner(s, k, vider(s, 1 - k, 99)); break; case 'geant-de-tiwanaku': vider(s, k, 99); vider(s, 1 - k, 99); break; case 'hermes': { const m = j.main; j.main = a.main; a.main = m; ev(s, 'mains', { k }); break; } case 'pluton': releve(s, k); break; }
@@ -581,7 +581,7 @@ function nuit(s, k) {                    // au début de chaque tour
   const j = s.j[k], adv = 1 - k, a = s.j[adv], R = s.rg?.n, B = s.boss;
   if (R === 'mortiers') for (const u of U(pers(s, k))) { const t = ou(s, u), n = t && t.k === k ? t.x.eq.filter(q => q.n !== 'gleipnir').length : 0; if (n) perdre(s, u, 100 * n, null); if (s.fini != null) return; }
   if (R === 'voleur' && k === 1 && j.main.length && a.main.length) { const x = hasard(s, 0), y = hasard(s, 1); j.main.push(nue(x)); a.main.push(nue(y)); ev(s, 'echange', { k, pris: x.n, rendu: y.n }); }
-  if (R === 'autre' && k === 1 && j.tours === 4) { let c = [1, 0, 2].find(z => !j.front[z]); if (c == null) { c = [0, 1, 2].sort((p, q) => vaut(s, j.front[p]) - vaut(s, j.front[q]))[0]; sacrifier(s, k, j.front[c].u); } if (s.fini == null) monde(s, k, inst(s, k, { u: 8, n: 'wi-' + s.rg.qui, e: 0 }), 'front', c); }
+  if (R === 'autre' && k === 1 && j.tours === (s.rg.t || 6)) { let c = [1, 0, 2].find(z => !j.front[z]); if (c == null) { c = [0, 1, 2].sort((p, q) => vaut(s, j.front[p]) - vaut(s, j.front[q]))[0]; sacrifier(s, k, j.front[c].u); } if (s.fini == null) monde(s, k, inst(s, k, { u: 8, n: 'wi-' + s.rg.qui, e: 0 }), 'front', c); }
   if (!B?.ph) return;
   if (B.k === k) switch (B.n) { case 'pluton': if (j.tours % 2) releve(s, k); break; case 'apophis': vider(s, adv, 2); break; case 'hermes': gagner(s, k, vider(s, adv, 1)); break; case 'fenrir': { const x = j.front.filter(z => z && !z.stun && !z.statue).sort((p, q) => V(q).att.at(-1)[2] + q.plus - V(p).att.at(-1)[2] - p.plus)[0]; if (x) { x.rab = 1; ev(s, 'force', { u: x.u }); } break; } }
   else if (B.n === 'susanoo') chaos(s, B.k);

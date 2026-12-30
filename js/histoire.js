@@ -7,7 +7,7 @@ export const REGLE = {
   mortiers: ['La nuit des mortiers', 'Au début de son tour, chaque personnage perd 100 PV par Artefact qu’il porte.'],
   voleur: ['Mains légères', 'Au début de son tour, Mercure échange une de tes cartes contre une des siennes, au hasard.'],
   barque: ['La barque de Râ', 'Tiens six tours. Tes points de vie sont ceux de la barque : 1 200, pas un de plus.'],
-  autre: ['L’autre arrive', 'À son 4e tour, la variante entre en scène avec la loi de son monde.'],
+  autre: ['L’autre arrive', 'À son 6e tour, la variante entre en scène avec la loi de son monde.'],
 };
 export const PHASE = {
   pluton: ['Les morts se relèvent', 'Un tour sur deux, Pluton rappelle le dernier tombé de sa défausse.'], apophis: ['Il avale ta réserve', 'Ta réserve est vidée. Il t’en reprend 2 à chacun de ses tours.'], fenrir: ['Il brise sa chaîne', 'À chacun de ses tours, son plus fort guerrier attaque deux fois.'],

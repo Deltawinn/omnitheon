@@ -1,6 +1,6 @@
 // Le combat : la table, les gestes et la mise en scène. Les règles viennent de moteur.js.
 import * as M from './moteur.js'; import { D, LIENS } from './donnees.js';
-import { h, ic, nb, pl, dort as dormir, grande, mini, dos, cj, med, fvr, ver, role, ROY, RAR, rayons, ech } from './outils.js';
+import { h, ic, nb, pl, dort as dormir, grande, mini, dos, cj, med, fvr, ver, rayons, ech } from './outils.js';
 import { carteEnMain } from './manier.js'; import * as FX from './fx.js'; import { son, ambiance, muet, couper } from './son.js';
 const ANN = Symbol('annuler'), lienDe = Object.fromEntries(LIENS.map(l => [l.id, l]));
 const POUR = { c: 'Royaume céleste', t: 'Royaume terrestre', a: 'Royaume abyssal' };

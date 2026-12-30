@@ -1,5 +1,5 @@
 // Les écrans du jeu. Le combat est dans combat.js, l'ouverture des sceaux dans sceau.js.
-import { carrousel } from './carrousel.js'; import { ruban } from './ruban.js'; import { carteEnMain } from './manier.js'; import { D, IDS, RITS, TOUTES, MYTHES, RAR, ROY, GRADES, h, $, ic, logo, role, nb, pl, no, ech, grande, mini, med, mon, RES, ver, vi, ill, rang, rangNom, sousNom, CHIFFRES, eclat, rayons, fvr, obole, dort, merc, portrait, signe, pc, precharger, dos, illustree } from './outils.js';
+import { carrousel } from './carrousel.js'; import { ruban } from './ruban.js'; import { carteEnMain } from './manier.js'; import { D, IDS, RITS, TOUTES, RAR, ROY, GRADES, h, $, ic, logo, role, nb, pl, no, ech, grande, mini, med, mon, RES, ver, ill, rang, rangNom, CHIFFRES, rayons, obole, dort, merc, portrait, signe, pc, precharger, dos, illustree } from './outils.js';
 import { LIENS } from './donnees.js'; import * as T from './tutoriel.js'; import * as P from './partie.js'; import * as FX from './fx.js'; import { son, couper, musique } from './son.js';
 const G = () => P.G; export let A = {}; export const relier = a => { A = a; };       // aller, voile, combattre, ouvrir, H
 export const bourse = () => `<span class="bourse">${mon('o' && 'oboles', G().oboles)}${mon('ichor', G().ichor)}</span>`;

@@ -1,5 +1,5 @@
 // Les écrans du mode Histoire : la carte des cinq nuits, une nuit et ses combats, les dialogues, et ce qu'on gagne.
-import { D, h, ic, ech, nb, pl, med, mini, RES, cadrer, ill, rayons, dort } from './outils.js'; import * as P from './partie.js'; import * as N from './histoire.js'; import * as FX from './fx.js'; import { son } from './son.js';
+import { D, h, ic, ech, nb, pl, med, mini, RES, cadrer, rayons } from './outils.js'; import * as P from './partie.js'; import * as N from './histoire.js'; import * as FX from './fx.js'; import { son } from './son.js';
 import E, { A, page, haut, feuille, clic, bulle, choisirDeck } from './ecrans.js';
 const calme = matchMedia('(prefers-reduced-motion: reduce)').matches, ORD = ['', 'Première', 'Deuxième', 'Troisième', 'Quatrième', 'Cinquième'];
 
