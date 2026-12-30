@@ -1,13 +1,13 @@
 // Le tutoriel : huit leçons courtes, huit combats gagnés, huit sceaux. Puis ce qu'on retrouve dans les Réglages.
-import { D } from './outils.js'; import { nouvelle, dresser } from './moteur.js'; import { guider } from './guide.js';
+import { D } from './outils.js'; import { LIENS } from './donnees.js'; import { nouvelle, dresser } from './moteur.js'; import { guider } from './guide.js';
 
 // ------------------------------------------------------------ dresser la table d'une leçon
 export const FLAVIA = { nom: 'Flavia', av: 'camille' };
 // tour : le nombre de tours déjà pris par le joueur ; moi et lui : [ligne, colonne, carte, réglages] ; deck : les prochaines cartes piochées, dans l'ordre
-function table({ tour = 4, ferv = Math.min(7, tour + 1), res = 0, terr = 'c', moi = [], lui = [], main = [], deck = ['camille', 'augure', 'pegase', 'enee', 'triomphe', 'harpie', 'momie', 'orihime'], lp = [2000, 1000], gard = 'momie' }) {
+function table({ tour = 4, ferv = Math.min(7, tour + 1), res = 0, terr = 'c', moi = [], lui = [], main = [], deck = ['camille', 'lemure', 'pegase', 'enee', 'kappa', 'harpie', 'momie', 'orihime'], lp = [2000, 1000], gard = 'momie' }) {
   const S = nouvelle({ graine: 7, premier: 1, terr, joueurs: [{ g: gard, deck: Array(8).fill(['ankh', 0]), lp: 2000 }, { g: 'la-louve', deck: Array(20).fill(['ankh', 0]), lp: 1000, auto: 1 }] }); let u = 500; const c = n => ({ u: ++u, n, e: 0 });
   S.tour = 2 * tour; S.actif = 0; S.j[0].tours = tour; S.j[1].tours = tour; S.j[0].avant = S.j[1].avant = 0; S.j[0].ferv = ferv; S.j[0].res = res; S.j[1].res = 6; lp.forEach((n, k) => { S.j[k].lp = n; S.j[k].lpmax = Math.max(n, [2000, 1000][k]); });
-  S.j[0].main = main.map(c); S.j[0].deck = [...deck].reverse().map(c); S.j[1].main = ['pegase', 'ankh', 'harpie', 'draugr'].map(c); S.j[1].deck = Array.from({ length: 24 }, () => c('augure')); for (const [k, L] of [[0, moi], [1, lui]]) for (const [l, x, n, o] of L) dresser(S, k, l, x, c(n), o); return S;
+  S.j[0].main = main.map(c); S.j[0].deck = [...deck].reverse().map(c); S.j[1].main = ['pegase', 'ankh', 'harpie', 'draugr'].map(c); S.j[1].deck = Array.from({ length: 24 }, () => c('lemure')); for (const [k, L] of [[0, moi], [1, lui]]) for (const [l, x, n, o] of L) dresser(S, k, l, x, c(n), o); return S;
 }
 const nomMain = (S, u) => S.j[0].main.find(c => c.u === u)?.n, F = 'front', B = 'back';
 const FIN = { s: '.bt.fin', ok: a => a.t === 'f' }, lit = (t, z, x) => ({ t, z, ...x });           // lit : une explication à lire, avec le bouton Suite
@@ -61,7 +61,7 @@ export const LECONS = [
     lit('Romulus a 4 étoiles. À partir de là, la Ferveur ne suffit plus : un de tes personnages doit partir à la défausse.', [{ main: 'romulus' }]),
     { t: 'Glisse Romulus à droite, face au Kappa.', t2: 'Touche Kitsune : il laisse sa place à Romulus.', choix: ['kitsune'], ...pose('romulus', F, 2, 1), voir: [[1, 'kappa']] },
     lit('Kitsune est dans ta défausse. Certains personnages ont un effet quand ils y partent : on l’appelle Outre-tombe.', ['[data-df="0"]'], { rond: 8 }),
-    lit('À partir de 7 étoiles, il faut deux sacrifices. Inti en a 7.', [{ main: 'inti' }]),
+    lit('À partir de 7 étoiles, il faut deux sacrifices. Inti en a 7. À partir de 10, il en faut trois. Compte les étoiles dorées : les rouges montrent seulement jusqu’où la carte peut grandir.', [{ main: 'inti' }]),
     { t: 'Glisse Inti sur La Louve : elle est sacrifiée, et il prend sa place.', t2: 'Choisis le second : Huginn.', choix: ['huginn'], ...pose('inti', F, 1, 2) },
     { t: 'Un bon deck a donc beaucoup de petits personnages : ils tiennent la table, puis nourrissent les grands. Termine ton tour.', ...FIN },
     { t: 'Inti est prêt. Touche-le.', t2: 'Zénith : 1 100 dégâts dans son royaume. Le Draugr n’y résistera pas, Flavia non plus.', ...attaque('inti', 1, 1, 'Zénith') } ] },
@@ -72,15 +72,15 @@ export const LECONS = [
     lit('Nous voilà au Royaume céleste, et poser un Territoire t’a fait piocher une carte.', ['.terr', '[data-dk="0"]'], { rond: 8 }),
     lit('Un Territoire a aussi son propre effet, pour les deux joueurs, jusqu’à ce que quelqu’un en pose un autre. Touche-le quand tu veux pour le lire.', ['.terr'], { rond: 8 }),
     { t: 'Hikoboshi est chez lui maintenant. Touche-le et finis ce combat.', t2: '700 dégâts au lieu de 600 : juste ce qu’il faut.', ...attaque('hikoboshi', 1, 1, 'Charge du bœuf') } ] },
-  { id: 'objets', nom: 'Artefacts et Rituels', mot: 'Équiper et lancer', ic: 'enchant', table: () => table({ tour: 6, moi: [[F, 1, 'bodvar-bjarki']], main: ['magatama', 'colere-du-vesuve'], lui: [[F, 0, 'kitsune'], [F, 1, 'puma'], [F, 2, 'sinouhe']], lp: [2000, 100] }), pas: [
-    lit('Ces deux cartes ne sont pas des personnages. À gauche un Artefact, à droite un Rituel.', [{ main: 'magatama' }, { main: 'colere-du-vesuve' }]),
-    { t: 'Un Artefact se porte. Glisse le Magatama sur Bödvar Bjarki.', main: 'magatama', sur: 'bodvar-bjarki', ok: a => a.t === 'a' },
-    lit('Il gagne 200 PV et 200 dégâts. La petite lame sur le bord de sa carte montre qu’il porte un Artefact. S’il quitte la table, l’Artefact part avec lui.', [{ jeton: 'bodvar-bjarki' }]),
-    { t: 'Un Rituel agit tout de suite. Glisse la Colère du Vésuve sur la table.', main: 'colere-du-vesuve', case: '0front2', ok: a => a.t === 'r' },
-    lit('Chaque personnage adverse a perdu 400 PV, et le Rituel est parti à la défausse.', ['[data-df="0"]'], { rond: 8 }),
-    { t: 'Le Puma n’a plus que 300 PV. Touche Bödvar Bjarki et finis ce combat.', t2: '400 dégâts, avec le Magatama.', ...attaque('bodvar-bjarki', 1, 0, 'Revers de patte') } ] },
+  { id: 'objets', nom: 'Les Artefacts', mot: 'Armer un personnage, et trouver le bon', ic: 'amphore', table: () => table({ tour: 6, terr: 't', moi: [[F, 0, 'bodvar-bjarki'], [F, 1, 'hervor']], main: ['tyrfing'], lui: [[F, 1, 'draugr'], [F, 2, 'kitsune']], lp: [2000, 100] }), pas: [
+    lit('Cette carte n’est pas un personnage. C’est un Artefact : une arme, un bijou ou un livre sorti des mythes.', [{ main: 'tyrfing' }]),
+    lit('Chaque Artefact a un propriétaire, écrit au bas de sa carte. N’importe qui peut le porter, mais dans les mains de son propriétaire, il fait plus.', [{ main: 'tyrfing' }]),
+    { t: 'Tyrfing est l’épée d’Hervor. Glisse-la sur elle.', main: 'tyrfing', sur: 'hervor', ok: (a, S) => a.t === 'a' && a.ci === S.j[0].front[1]?.u },
+    lit('300 dégâts de plus, et 100 encore parce que l’épée est à elle. La petite lame sur le bord de sa carte montre qu’elle est armée. Si elle quitte la table, l’Artefact part avec elle.', [{ jeton: 'hervor' }]),
+    lit('Équiper un Artefact te fait aussi piocher une carte, comme poser un Territoire.', ['[data-dk="0"]'], { rond: 8 }),
+    { t: 'Le Draugr a 900 PV. Touche Hervor et finis ce combat.', t2: 'Le Feu du tertre passe de 600 à 1 000 dégâts.', ...attaque('hervor', 1, 1, 'Feu du tertre') } ] },
   { id: 'gardien', nom: 'Gardien et Ultimes', mot: 'Tes coups les plus forts, et les liens cachés', ic: 'couronne', table: () => table({ tour: 6, terr: 'a', moi: [[F, 0, 'sinouhe'], [F, 2, 'sekhmet']], main: ['momie'], lui: [[F, 0, 'huginn'], [F, 1, 'kitsune'], [F, 2, 'harpie']], lp: [2000, 700], gard: 'hercule' }), pas: [
-    lit('Dans les mythes, certains personnages se connaissent. Réunis, ils révèlent une Constellation : un bonus gratuit. À toi de les découvrir, il y en a 38.', []),
+    lit('Dans les mythes, certains personnages se connaissent. Réunis, ils révèlent une Constellation : un bonus gratuit. À toi de les découvrir, il y en a ' + LIENS.filter(l => l.fam !== 'Rivalité').length + '.', []),
     lit('Sekhmet est Légendaire. Elle possède un Ultime, le coup le plus fort du jeu. Il coûte 6 Ferveur et remplace son attaque.', [{ jeton: 'sekhmet' }]),
     { t: 'Tu as 7 Ferveur. Touche Sekhmet.', t2: 'Lance Le Carnage.', t3: 'Choisis une cible. Si elle tombe, Sekhmet recommence.', jeton: 'sekhmet', att: 'Le Carnage', vise: 1, ok: a => a.t === 'u' && a.c === 2 },
     lit('Un Ultime ne sert qu’une fois par combat. Le pouvoir de ton Gardien aussi. Le voici : tu le choisis avec ton deck, et il veille hors de la table.', ['[data-gd="0"]'], { rond: 40 }),
@@ -122,14 +122,15 @@ export const VISITE = [
 export const PARTIR = { s: ['.pg [data-go="jouer"].f'], t: 'Ton deck est prêt, et toi aussi. Va livrer ton premier vrai combat.', toucher: 1, rond: 22, pose: 'content' }, PROFIL = { s: ['[data-go="profil"]'], t: 'Et si tu as un doute, toutes les leçons restent dans ton profil, sous Réglages.', rond: 26, b: 'Compris' };
 export const CONSEILS = {
   codex: { s: ['.tete [data-go="decks"]'], t: 'Tes cartes se rangent ici par numéro. Une place vide est une carte à trouver : touche-la pour voir ses chances. Tes decks sont juste à côté.' },
-  jouer: { s: ['[data-b="entrainement"]'], t: 'Commence par l’Entraînement. Chaque combat te rapporte des ressources et compte pour ton grade. L’Arène s’ouvrira quand tu auras fait tes preuves.', rond: 24 },
+  jouer0: { s: ['[data-b="histoire"]'], t: 'Quatre soleils viennent de s’éteindre. L’Histoire commence ici : elle ouvre les autres modes et te donne des cartes.', rond: 24 },
+  jouer1: { s: ['[data-b="entrainement"]'], t: 'L’Entraînement rapporte des ressources et compte pour ton grade en solo. La Trinité et l’Arène s’ouvrent en avançant dans l’Histoire.', rond: 24 },
   arene: { s: ['[data-ok]'], t: 'Une victoire rapporte plus de points contre un Panthéon avancé. Une défaite en retire toujours. Tous les 100 points, tu changes de sous-rang.', rond: 30 },
   pantheon: { s: ['[data-t]'], t: 'Améliore ton Panthéon avec des oboles. Chacun de ses dix états te donne des PV et ouvre quelque chose.', rond: 30 },
-  duel: { s: ['[data-sel]'], t: 'L’Exécution se joue avec 20 cartes de ton deck, en six tours chacun. Tu peux les choisir ici, ou me laisser faire.', rond: 24 },
+trinite: { s: ['[data-co]'], t: 'Trois champions, dans une limite d’étoiles. Celui du haut commence devant. Un trio bien assorti gagne un accord.', rond: 14 },
 };
 // composer le premier deck
 export const COMPOSER = [
-  { s: ['[data-grille]'], t: 'Ton deck, c’est ici : 40 cartes, dont au moins 24 personnages et 3 Territoires au plus.', rond: 14, marge: 2 },
+  { s: ['[data-grille]'], t: 'Ton deck, c’est ici : 30 cartes, dont au moins 18 personnages et 3 Territoires au plus.', rond: 14, marge: 2 },
   { s: ['[data-gd]'], t: 'Choisis d’abord ton Gardien, parmi tes personnages. Son pouvoir donne le ton du deck.', rond: 14 },
   { s: ['[data-mes]'], t: 'Tes cartes sont en bas. Touche une carte pour l’ajouter, touche-la en haut pour la retirer. Deux exemplaires au plus.', rond: 14, marge: 0 },
   { s: ['[data-plus]'], t: 'Tu hésites ? Dans les options, je peux compléter le deck pour toi. Tu changeras ce que tu veux ensuite.', rond: 24, b: 'Compris' },
@@ -139,14 +140,14 @@ export const COMPOSER = [
 // zones en pour cent de la carte : gauche, haut, largeur, hauteur
 export const CARTE = [
   [[81.5, 2, 15, 12], 'Son prix', 'La Ferveur qu’il te faut pour poser la carte.'],
-  [[20.5, 8.2, 21.5, 3.4], 'Ses étoiles', 'À partir de 4 étoiles, tu dois sacrifier un personnage pour la poser. À partir de 7, deux.'],
+  [[20.5, 8.2, 21.5, 3.4], 'Ses étoiles', 'Compte les dorées. À partir de 4, tu sacrifies un personnage pour la poser. À partir de 7, deux. À partir de 10, trois.'],
   [[11.5, 3.8, 9, 7.2], 'Son rôle', 'Le glaive pour l’Assaut, l’étendard pour le Soutien, le bouclier pour le Gardien. C’est là qu’il est le meilleur.'],
   [[5.5, 55.3, 89, 5.2], 'Son type et sa rareté', 'Monstre, Héros ou Divinité. De Commun à Légendaire, puis Prime : plus une carte est rare, plus elle a de pouvoirs.'],
   [[7, 61, 86, 5.6], 'Ses attaques', 'Le rond bleu est le prix de l’attaque, le nombre rouge ses dégâts.'],
   [[7, 67.5, 86, 12.5], 'Ses capacités', 'Elles agissent toutes seules, au moment décrit.'],
   [[68.2, 89.3, 26.5, 7.3], 'Ses points de vie', 'À zéro, le personnage part à la défausse.'],
   [[7.2, 90.3, 59, 6], 'En soutien', 'Ce qu’il apporte au guerrier placé devant lui.'],
-  [[0, 0, 100, 100], 'Son cadre', 'Marbre blanc pour le Royaume céleste, vert pour le Royaume terrestre, noir pour le Royaume abyssal. Le métal désigne les Artefacts et les Rituels.'],
+  [[0, 0, 100, 100], 'Son cadre', 'Marbre blanc pour le Royaume céleste, vert pour le Royaume terrestre, noir pour le Royaume abyssal. Le métal clair désigne les Artefacts, le métal sombre les Rituels.'],
 ];
 export const MOTS = [
   [['carte', 'bodvar-bjarki'], 'Fureur', 'La carte se réveille quand elle est à la moitié de ses points de vie, ou moins.'],
@@ -156,12 +157,14 @@ export const MOTS = [
   [['carte', 'sinouhe'], 'Outre-tombe', 'L’effet se déclenche quand la carte part à la défausse, même sacrifiée.'],
   [['carte', 'kitsune'], 'Constellation', 'Certains personnages réunis sur la table révèlent un lien et son bonus. Kitsune et Huatyacuri en partagent un.'],
   [['carte', 'enee'], 'Rivalité', 'Deux ennemis des mythes placés face à face s’infligent plus de dégâts. Énée et Camille se sont fait la guerre.'],
-  [['carte', 'fimbulvetr'], '« Inflige » et « perd »', '« Inflige » parle d’une attaque : les protections la réduisent. « Perd des PV » parle d’un effet : rien ne l’arrête.'],
+  [['trois', 'tyrfing', 'mjollnir', 'gram'], 'Propriétaire', 'Chaque Artefact appartient à un personnage du jeu. Porté par lui, il gagne le bonus écrit au bas de sa carte.'],
+  [['carte', 'jormungandr'], '« Inflige » et « perd »', '« Inflige » parle d’une attaque : les protections la réduisent. « Perd des PV » parle d’un effet : rien ne l’arrête.'],
 ];
 export const PROGRES = [
   [['eveil', 'mercure'], 'L’éveil', 'Avec des doublons et de l’ambroisie, un personnage monte d’une rareté et devient plus fort.'],
   [['eveil', 'mjollnir'], 'L’enchantement', 'Un Artefact demande des doublons et de la poussière d’or, gagnée à l’Atelier. Choisis entre deux pouvoirs.'],
   [['eveil', 'thrudheim'], 'Les Territoires', 'Des doublons et un Panthéon assez avancé suffisent à les améliorer.'],
+  [['eveil', 'thor'], 'Les étoiles d’un Prime', 'Au dernier éveil, toutes les étoiles rouges deviennent dorées. La carte est bien plus forte, et demande plus de sacrifices.'],
   [['temple'], 'Ton Panthéon', 'Dix états, du cercle de pierres à l’Omnithéon. Il te donne des points de vie, ouvre les éveils et ajoute des sceaux en réserve.'],
   [['grades'], 'Les grades', 'Six grades, de Bois à Céleste, et cinq sous-rangs dans chacun. Tu as un grade dans l’Arène, et un autre en solo.'],
   [['autel', 'harpie'], 'L’Autel', 'Sacrifie tes doublons en trop contre quelques oboles. Réfléchis bien : un doublon sert aussi à éveiller sa carte.'],

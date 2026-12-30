@@ -1,25 +1,40 @@
 // La progression du joueur, gardée dans ce navigateur : collection, decks, ressources, temple, missions.
-import { D, IDS, MYTHES, ver } from './outils.js';
-const CLE = 'omnitheon.1', MIN = 60000;
-export const HISTOIRE = false;           // le mode Histoire et les missions What If : à concevoir, donc fermés
+import { D, IDS, RITS, TOUTES, MYTHES, ver } from './outils.js';
+// Le mode essai : une autre partie, à part, où tout est ouvert. La vraie progression n'est jamais touchée.
+export const ESSAI = (() => { try { return localStorage.getItem('omnitheon.essai') === '1'; } catch { return false; } })();
+export function essai(on) { try { localStorage.setItem('omnitheon.essai', on ? '1' : '0'); } catch { } location.reload(); }
+const CLE = ESSAI ? 'omnitheon.essai.1' : 'omnitheon.1', MIN = 60000;
 // Le rythme du jeu : un sceau toutes les six heures. Tous les combats rapportent des ressources, une défaite seulement quelques oboles. Tout le reste s’achète avec du temps et des choix.
 export const REG = { attente: 360, reserve: 2, prix: 500, essais: 2, saison: 30, defaite: 3 };
 export const NIV = 10, PAS = 100;           // états du Panthéon ; points par sous-rang, dans l'Arène comme en solo
 // Un joueur commence sans rien : huit leçons lui donnent huit sceaux, donc ses quarante premières cartes.
-const neuve = () => ({ v: 1, nom: '', av: null, col: {}, decks: [], actif: 0, oboles: 0, ichor: 0, ambroisie: 0, poussiere: 0, sceaux: 0, t0: Date.now(), temple: 1, travaux: null, autel: 1, arene: { p: 0, h: 0, s: 1, debut: Date.now(), max: 0, adv: null }, solo: { p: 0, h: 0, max: 0 }, entr: {}, duel: { serie: 0, record: 0, e: 0 }, n15: 1, n10: 1, liens: [], etsi: {}, objets: {}, jour: null, cadeau: { n: 0, j: null }, stats: { victoires: 0, combats: 0, sceaux: 0 }, vitrine: [], reg: { son: true, musique: true, rapide: false }, combat: null, vues: {}, aide: 0, tuto: { e: 0, vus: {}, faits: {} } });
-export let G = neuve();
-try { const s = JSON.parse(localStorage.getItem(CLE)?.replace(/"sleipnir"/g, '"eikthyrnir"') ?? null); if (s?.v === 1) { G = { ...neuve(), ...s, reg: { ...neuve().reg, ...s.reg }, arene: { ...neuve().arene, ...s.arene }, duel: { ...neuve().duel, ...s.duel } }; if (!s.n15) agrandir(s); if (!s.n10) dixEtats(); for (const id in G.col) if (!D[id]) delete G.col[id]; if (!HISTOIRE && G.combat?.c.mode === 'etsi') G.combat = null; if (!s.tuto) G.tuto = { e: s.decks?.length ? 3 : 0, vus: s.decks?.length ? null : {}, faits: {} }; if (G.decks.length && G.tuto.e < 2) G.tuto.e = 2; } } catch { }
+const neuve = () => ({ v: 1, nom: '', av: null, col: {}, decks: [], actif: 0, oboles: 0, ichor: 0, ambroisie: 0, poussiere: 0, sceaux: 0, t0: Date.now(), temple: 1, travaux: null, autel: 1, arene: { p: 0, h: 0, s: 1, debut: Date.now(), max: 0, adv: null }, solo: { p: 0, h: 0, max: 0 }, entr: {}, trin: { t: {}, b: 12, serie: 0, record: 0, e: 0 }, hist: { v: {}, f: {}, frag: {}, vu: {}, dons: {} }, n15: 1, n10: 1, n7: 1, liens: [], etsi: {}, objets: {}, jour: null, cadeau: { n: 0, j: null }, stats: { victoires: 0, combats: 0, sceaux: 0 }, vitrine: [], reg: { son: true, musique: true, rapide: false }, combat: null, vues: {}, aide: 0, tuto: { e: 0, vus: {}, faits: {} } });
+export let G = neuve(); let ancien = null;           // ancien : une partie d'avant le set du 30 décembre, reprise à la fin de ce fichier
+try { const s = JSON.parse(localStorage.getItem(CLE)?.replace(/"sleipnir"/g, '"eikthyrnir"') ?? null); if (s?.v === 1) { G = { ...neuve(), ...s, reg: { ...neuve().reg, ...s.reg }, arene: { ...neuve().arene, ...s.arene }, trin: { ...neuve().trin, ...s.trin }, hist: { ...neuve().hist, ...s.hist } }; if (!s.n15) agrandir(s); if (!s.n10) dixEtats(); if (!s.n7) ancien = s; if (!s.tuto) G.tuto = { e: s.decks?.length ? 3 : 0, vus: s.decks?.length ? null : {}, faits: {} }; if (G.decks.length && G.tuto.e < 2) G.tuto.e = 2; } } catch { }
 // Les parties d'avant les quinze niveaux et les six grades : l'Arène garde sa place.
 function agrandir(s) { const t = s.temple || 1, a = s.arene || {}, q = Math.min(29, (a.r || 0) * 5 + Math.min(4, a.g || 0)); G.temple = t < 2 ? 1 : Math.min(15, Math.ceil(t * 1.5)); G.arene = { ...neuve().arene, p: q * PAS, h: q, max: q, s: a.s || 1, debut: a.debut || Date.now() }; }
 // Des quinze niveaux aux dix états : chacun retrouve un Panthéon de même valeur. Un combat ou des travaux en cours continuent.
 function dixEtats() { G.temple = [1, 2, 3, 3, 4, 5, 5, 6, 7, 7, 8, 9, 9, 10, 10][Math.min(15, G.temple) - 1]; if (G.travaux) { if (G.temple < 10) G.travaux.vers = G.temple + 1; else G.travaux = null; } if (G.combat) { const c = G.combat.c, d = c.diff || 0; c.diff = [0, 2, 3][d] ?? 2; c.temple = 1 + 3 * d; if (c.retour?.[0] === 'difficulte') c.retour = [...c.retour.slice(0, 2), c.diff]; } G.n10 = 1; }
+// Le set validé le 30 décembre : 7 Artefacts et le Griffon prennent la place d'anciennes cartes, les 15 anciens Rituels partent, le deck passe à 30 cartes.
+function nouveauSet(s) {
+  const T = { sphinx: 'griffon', 'oeil-oudjat': 'fleches-de-sekhmet', quipu: 'tambour-de-huatyacuri', tumi: 'fronde-d-ayar-cachi', 'eventail-de-plumes': 'kanabo', 'miroir-de-yata': 'hagoromo', 'hydromel-poetique': 'gram', 'aigle-de-la-legion': 'peau-du-lion-de-nemee' }, nom = id => T[id] || id; let n = 0;
+  for (const id of Object.keys(G.col)) { const c = G.col[id]; if (T[id]) { G.col[T[id]] = c; delete G.col[id]; } else if (!D[id]) { n += c.ex.length + c.d; delete G.col[id]; } }           // chaque ancien Rituel est rendu en sceaux : cinq cartes, un sceau
+  for (const d of G.decks) { const c = {}; for (const id in d.c) if (IDS.includes(nom(id))) c[nom(id)] = d.c[id]; d.c = c; d.g = nom(d.g); delete d.duel; if (Object.keys(c).length) { alleger(d); completer(d); } }
+  if (G.av) G.av = nom(G.av); G.vitrine = (G.vitrine || []).map(nom).filter(id => IDS.includes(id)); for (const k of ['objets', 'etsi']) if (G[k]?.sphinx) { G[k].griffon = G[k].sphinx; delete G[k].sphinx; }
+  const e = Math.ceil(n / 5); G.sceaux += e; if (s.duel) { G.trin.e = s.duel.e || 0; G.trin.record = s.duel.record || 0; } G.combat = null; G.n7 = 1; G.nouveau = { rituels: n, sceaux: e };
+}
+// Un deck trop long perd d'abord ce qui pèse le moins : les cartes en trop hors personnages, puis les plus communes.
+function alleger(d) {
+  const nb = f => IDS.reduce((a, id) => a + (f(D[id]) ? d.c[id] || 0 : 0), 0); for (let g = 0; g < 60 && total(d) > LIM.cartes; g++) { const hors = nb(x => !x.et), P = nb(x => x.et), grands = nb(x => x.et >= 4), L = Object.keys(d.c).filter(id => id !== d.g || d.c[id] > 1).filter(id => D[id].et ? P > LIM.persos : true); if (!L.length) break;
+    const note = id => D[id].v[0].r * 10 + (meilleur(id) || 0) * 8 + (d.c[id] > 1 ? -4 : 0) + (D[id].et ? (D[id].et >= 4 && grands > 8 ? -25 : 6) : hors > 8 ? -30 : 0); const id = L.sort((a, b) => note(a) - note(b) || D[b].n - D[a].n)[0]; if (!--d.c[id]) delete d.c[id]; }
+}
 export const garder = () => { try { localStorage.setItem(CLE, JSON.stringify(G)); } catch { } };
-export function effacer() { G = neuve(); garder(); }
+export function effacer() { G = neuve(); if (ESSAI) toutOuvrir(); garder(); }
 export const debut = () => G.tuto.e < 2;           // les premiers pas : leçons, sceaux, premier deck
 try { navigator.storage?.persist?.(); } catch { }
 
 // ------------------------------------------------------------ collection : deux exemplaires jouables au plus, le reste en doublons
-export const possede = id => (G.col[id]?.ex.length || 0) + (G.col[id]?.d || 0), nbCartes = () => IDS.filter(possede).length;
+export const possede = id => (G.col[id]?.ex.length || 0) + (G.col[id]?.d || 0), nbCartes = () => TOUTES.filter(possede).length;
 export function recevoir(id) { const n = !G.col[id], c = G.col[id] ||= { ex: [], d: 0 }; if (c.ex.length < 2) c.ex.push(0); else c.d++; return { neuve: n, d: c.d, ex: c.ex.length }; }
 const tri = id => G.col[id].ex.sort((a, b) => b - a), estPerso = id => D[id].et > 0;
 export const meilleur = id => G.col[id]?.ex.length ? (estPerso(id) || D[id].type === 'Territoire' ? Math.max(...G.col[id].ex) : G.col[id].ex[0]) : 0;
@@ -41,15 +56,24 @@ export function progresser(id, e) { const p = progres(id, e); if (!p || !pret(id
 export const VALEUR = [2, 4, 10, 40, 120], rendAutel = id => Math.round(VALEUR[Math.min(4, D[id].v[0].r)] * (1 + .25 * (G.autel - 1)));
 export function sacrifierDoublon(id, n = 1) { const c = G.col[id]; n = Math.min(n, c.d); c.d -= n; const o = n * rendAutel(id); G.oboles += o; garder(); return o; }
 
-// ------------------------------------------------------------ decks : 40 cartes, deux exemplaires au plus, le nom du joueur
+// ------------------------------------------------------------ decks : 30 cartes, deux exemplaires au plus, un seul de chaque Rituel, le nom du joueur
 export const deck = (i = G.actif) => G.decks[i], total = d => Object.values(d.c).reduce((a, n) => a + n, 0);
-export const listeDeck = d => { const o = []; for (const id of IDS) for (let q = 0; q < (d.c[id] || 0); q++) o.push([id, G.col[id]?.ex[q] ?? 0]); return o; };
-export const manquants = d => IDS.reduce((a, id) => a + Math.max(0, (d.c[id] || 0) - (G.col[id]?.ex.length || 0)), 0);
-export const LIM = { cartes: 40, persos: 24, territoires: 3 };
-export function fautes(d) { const l = [], t = total(d), p = IDS.reduce((a, id) => a + (D[id].et ? d.c[id] || 0 : 0), 0), r = IDS.reduce((a, id) => a + (D[id].type === 'Territoire' ? d.c[id] || 0 : 0), 0), m = manquants(d); if (t < 40) l.push(`Il manque ${40 - t} carte${t < 39 ? 's' : ''}`); if (t > 40) l.push(`${t - 40} carte${t > 41 ? 's' : ''} en trop`); if (p < 24 && t >= 40) l.push('Il faut au moins 24 personnages'); if (r > 3) l.push('Trois Territoires au maximum'); if (m) l.push('Des cartes de ce deck ne sont plus à toi'); if (!d.g || !possede(d.g)) l.push('Choisis un Gardien'); return l; }
+export const listeDeck = d => { const o = []; for (const id of TOUTES) for (let q = 0; q < (d.c[id] || 0); q++) o.push([id, G.col[id]?.ex[q] ?? 0]); return o; };
+export const manquants = d => TOUTES.reduce((a, id) => a + Math.max(0, (d.c[id] || 0) - (G.col[id]?.ex.length || 0)), 0);
+export const LIM = { cartes: 30, persos: 18, territoires: 3, rituels: 2 }, compte = (d, f) => TOUTES.reduce((a, id) => a + (f(D[id]) ? d.c[id] || 0 : 0), 0);
+export function fautes(d) {
+  const l = [], t = total(d), N = LIM.cartes, m = manquants(d); if (t < N) l.push(`Il manque ${N - t} carte${t < N - 1 ? 's' : ''}`); if (t > N) l.push(`${t - N} carte${t > N + 1 ? 's' : ''} en trop`); if (compte(d, x => x.et) < LIM.persos && t >= N) l.push(`Il faut au moins ${LIM.persos} personnages`);
+  if (compte(d, x => x.type === 'Territoire') > LIM.territoires) l.push('Trois Territoires au maximum'); if (compte(d, x => x.type === 'Rituel') > LIM.rituels) l.push('Deux Rituels au maximum'); if (m) l.push('Des cartes de ce deck ne sont plus à toi'); if (!d.g || !possede(d.g)) l.push('Choisis un Gardien'); return l;
+}
 export const jouable = d => d && !fautes(d).length;
-// « Compléter pour moi » : au moins 24 personnages, les mythologies déjà présentes d'abord, les cartes les plus rares ensuite.
-export function completer(d) { const g = G, n = { p: 0, T: 0, g: 0, t: 0 }; for (const id in d.c) { const q = Math.min(d.c[id], g.col[id]?.ex.length || 0); if (!q) { delete d.c[id]; continue; } d.c[id] = q; n.t += q; if (D[id].et) n.p += q; if (D[id].type === 'Territoire') n.T += q; if (D[id].et >= 4) n.g += q; } const m = {}; for (const id in d.c) m[D[id].myth] = (m[D[id].myth] || 0) + d.c[id]; if (d.g) m[D[d.g].myth] = (m[D[d.g].myth] || 0) + 3; const val = id => (m[D[id].myth] || 0) * 3 + D[id].v[0].r * 14 + (D[id].et >= 4 ? -8 : 6) + (D[id].n * 7 % 5); const R = IDS.filter(id => g.col[id]).sort((a, b) => val(b) - val(a)); for (let tour = 0; tour < 3 && n.t < 40; tour++) for (const id of R) { if (n.t >= 40) break; const x = D[id]; while ((d.c[id] || 0) < g.col[id].ex.length && n.t < 40) { if (x.type === 'Territoire' && n.T >= 2 + (tour > 1)) break; if (x.et && n.p >= 27 && !tour) break; if (!x.et && 40 - n.t <= 24 - n.p && tour < 2) break; if (!x.et && n.t - n.p >= 14 && !tour) break; if (x.et >= 4 && n.g >= 11 && !tour) break; d.c[id] = (d.c[id] || 0) + 1; n.t++; if (x.et) n.p++; if (x.type === 'Territoire') n.T++; if (x.et >= 4) n.g++; } } if (!d.g) d.g = R.find(id => D[id].et); }
+// « Compléter pour moi » : au moins 18 personnages, les mythologies déjà présentes d'abord, les cartes les plus rares ensuite.
+export function completer(d) {
+  const g = G, N = LIM.cartes, n = { p: 0, T: 0, g: 0, t: 0 }, m = {}; for (const id in d.c) { const q = Math.min(d.c[id], g.col[id]?.ex.length || 0); if (!q) { delete d.c[id]; continue; } d.c[id] = q; n.t += q; if (D[id].et) n.p += q; if (D[id].type === 'Territoire') n.T += q; if (D[id].et >= 4) n.g += q; m[D[id].myth] = (m[D[id].myth] || 0) + q; } if (d.g) m[D[d.g].myth] = (m[D[d.g].myth] || 0) + 3;
+  const val = id => (m[D[id].myth] || 0) * 3 + D[id].v[0].r * 14 + (D[id].et >= 4 ? -8 : 6) + (D[id].own && (d.c[D[id].own] || 0) ? 25 : 0) + (D[id].n * 7 % 5), R = IDS.filter(id => g.col[id]).sort((a, b) => val(b) - val(a));
+  for (let tour = 0; tour < 3 && n.t < N; tour++) for (const id of R) { if (n.t >= N) break; const x = D[id];
+    while ((d.c[id] || 0) < g.col[id].ex.length && n.t < N) { if (x.type === 'Territoire' && n.T >= 2 + (tour > 1)) break; if (x.et && n.p >= 22 && !tour) break; if (!x.et && N - n.t <= LIM.persos - n.p && tour < 2) break; if (!x.et && n.t - n.p >= 8 && !tour) break; if (x.et >= 4 && n.g >= 8 && !tour) break; d.c[id] = (d.c[id] || 0) + 1; n.t++; if (x.et) n.p++; if (x.type === 'Territoire') n.T++; if (x.et >= 4) n.g++; } }
+  if (!d.g) d.g = R.find(id => D[id].et);
+}
 
 // ------------------------------------------------------------ construire un deck pour l'ordinateur, ou le premier deck du joueur
 export const hasard = g => () => { g = (g + 0x6D2B79F5) | 0; let t = Math.imul(g ^ (g >>> 15), 1 | g); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -59,27 +83,28 @@ export function offrir(lecon) { const t = G.tuto; if (t.faits[lecon]) return fal
 // Avant le premier deck : si le hasard a donné trop peu de personnages ou de cartes jouables, Mercure complète.
 export function assurer() {
   const n = f => IDS.reduce((a, id) => a + (f(D[id]) ? Math.min(2, G.col[id]?.ex.length || 0) : 0), 0), o = [], P = IDS.filter(id => D[id].et && D[id].et <= 3).sort((a, b) => (G.col[a]?.ex.length || 0) - (G.col[b]?.ex.length || 0) || D[a].v[0].r - D[b].v[0].r);
-  for (const id of [...P, ...P]) { if (n(d => d.et) >= 24 && n(d => d.et) + n(d => !d.et && d.type !== 'Territoire') + Math.min(3, n(d => d.type === 'Territoire')) >= 40) break; if ((G.col[id]?.ex.length || 0) < 2) { recevoir(id); o.push(id); } } if (o.length) garder(); return o;
+  for (const id of [...P, ...P]) { if (n(d => d.et) >= LIM.persos && n(d => d.et) + n(d => !d.et && d.type !== 'Territoire') + Math.min(3, n(d => d.type === 'Territoire')) >= LIM.cartes) break; if ((G.col[id]?.ex.length || 0) < 2) { recevoir(id); o.push(id); } } if (o.length) garder(); return o;
 }
 // Un deck pour l'ordinateur. force va de 0 à 4 : des cartes plus rares, plus souvent éveillées.
-const FORCE = [{ rare: 1, haut: 2, e: [0, 0] }, { rare: 2, haut: 3, e: [0, .1] }, { rare: 3, haut: 3, e: [0, .25] }, { rare: 6, haut: 3, e: [.2, .7] }, { rare: 8, haut: 3, e: [.5, .95] }];
+const FORCE = [{ rare: 1, haut: 2, e: [0, 0] }, { rare: 2, haut: 3, e: [0, .1] }, { rare: 3, haut: 3, e: [0, .25] }, { rare: 5, haut: 3, e: [.2, .7] }, { rare: 6, haut: 3, e: [.5, .95] }];
 export function deckAdverse({ myth, force = 0, graine, avec = [], sans2 }) {
   const F = FORCE[force], r = hasard(graine), k = MYTHES.indexOf(myth), autre = sans2 ? null : MYTHES[(k + 1 + Math.floor(r() * 4)) % 5], P = [], max = F.rare;
   for (const id of IDS) { const d = D[id]; if (d.myth !== myth && d.myth !== autre) continue; const q = d.v[0].r >= F.haut ? 1 : 2; for (let i = 0; i < q; i++) P.push([id, r() + (d.myth === myth ? .35 : 0) + d.v[0].r * [-.3, -.12, 0, 0, .08][force]]); }
   P.sort((a, b) => b[1] - a[1]); const L = [], n = { g: 0, T: 0, p: 0, x: 0 }, e = id => { const m = D[id].v.length - 1; if (!force) return 0; const z = r(); return Math.min(m, z < F.e[0] ? 2 : z < F.e[1] ? 1 : 0); };
   for (const id of avec) { L.push([id, force > 2 ? D[id].v.length - 1 : e(id)]); if (D[id].et) n.p++; else n.x++; if (D[id].v[0].r >= 3) n.g++; }
-  for (const [id] of P) { if (L.length >= 40) break; const d = D[id]; if (L.filter(c => c[0] === id).length >= 2 || (avec.includes(id) && d.v[0].r >= 3)) continue; if (d.type === 'Territoire' && n.T >= 2) continue; if (d.v[0].r >= 3 && n.g >= max) continue; if (!d.et && n.x >= 14) continue; if (d.et && n.p >= 27) continue; L.push([id, e(id)]); d.et ? n.p++ : n.x++; if (d.type === 'Territoire') n.T++; if (d.v[0].r >= 3) n.g++; }
+  for (const [id] of P) { if (L.length >= LIM.cartes) break; const d = D[id]; if (L.filter(c => c[0] === id).length >= 2 || (avec.includes(id) && d.v[0].r >= 3)) continue; if (d.type === 'Territoire' && n.T >= 2) continue; if (d.v[0].r >= 3 && n.g >= max) continue; if (!d.et && n.x >= 8) continue; if (d.et && n.p >= 23) continue; L.push([id, e(id)]); d.et ? n.p++ : n.x++; if (d.type === 'Territoire') n.T++; if (d.v[0].r >= 3) n.g++; }
   return L;
 }
 // Cinq difficultés. Le deck, l'éveil, les points de vie et la justesse de l'ordinateur changent. or : oboles gagnées ; pts : points de maîtrise.
 export const DIFF = [{ nom: 'Mortel', mot: 'Pour commencer', flou: 1500, lp: -600, niveau: 1, c: 'var(--bronze)', or: 10, amb: 0, pous: 1, pts: 6 }, { nom: 'Roi', mot: 'Il connaît ses cartes', flou: 650, lp: -300, niveau: 2, c: '#a8343f', or: 16, amb: 1, pous: 2, pts: 10 }, { nom: 'Héros', mot: 'Un vrai combat', flou: 200, lp: -100, niveau: 3, c: 'var(--argent)', or: 24, amb: 2, pous: 3, pts: 16 }, { nom: 'Divin', mot: 'Sans pitié', flou: 0, lp: 100, niveau: 6, c: 'var(--dore)', or: 34, amb: 4, pous: 4, pts: 24 }, { nom: 'Céleste', mot: 'Au-dessus des dieux', flou: 0, lp: 700, niveau: 8, c: 'linear-gradient(180deg,#2a63c9,#6b35c9 55%,#c446b0)', or: 46, amb: 6, pous: 6, pts: 34 }];
-export const ENTR = [{ id: 'flavia', nom: 'Flavia', myth: 'Romain', g: 'la-louve', av: 'camille', titre: 'La vestale' }, { id: 'nebet', nom: 'Nebet', myth: 'Égyptien', g: 'momie', av: 'sphinx', titre: 'La scribe' }, { id: 'runa', nom: 'Runa', myth: 'Nordique', g: 'huginn', av: 'hervor', titre: 'La graveuse de runes' }, { id: 'haruka', nom: 'Haruka', myth: 'Japonais', g: 'kitsune', av: 'orihime', titre: 'La gardienne du sanctuaire' }, { id: 'quilla', nom: 'Quilla', myth: 'Inca', g: 'puma', av: 'mama-ocllo', titre: 'La tisserande' }];
+export const ENTR = [{ id: 'flavia', nom: 'Flavia', myth: 'Romain', g: 'la-louve', av: 'camille', titre: 'La vestale' }, { id: 'nebet', nom: 'Nebet', myth: 'Égyptien', g: 'momie', av: 'griffon', titre: 'La scribe' }, { id: 'runa', nom: 'Runa', myth: 'Nordique', g: 'huginn', av: 'hervor', titre: 'La graveuse de runes' }, { id: 'haruka', nom: 'Haruka', myth: 'Japonais', g: 'kitsune', av: 'orihime', titre: 'La gardienne du sanctuaire' }, { id: 'quilla', nom: 'Quilla', myth: 'Inca', g: 'puma', av: 'mama-ocllo', titre: 'La tisserande' }];
 ENTR.sort((a, b) => MYTHES.indexOf(a.myth) - MYTHES.indexOf(b.myth));
 export const ATEL = [{ id: 'vulcain', nom: 'Vulcain', lieu: 'Sous l’Etna', myth: 'Romain', g: 'pegase', av: 'mjollnir' }, { id: 'ptah', nom: 'Ptah', lieu: 'Memphis', myth: 'Égyptien', g: 'imhotep' }, { id: 'brokk', nom: 'Brokk et Eitri', lieu: 'La forge des nains', myth: 'Nordique', g: 'fafnir' }, { id: 'ishikoridome', nom: 'Ishikoridome', lieu: 'La grotte céleste', myth: 'Japonais', g: 'hikoboshi' }, { id: 'cuzco', nom: 'Les orfèvres de Cuzco', lieu: 'Cuzco', myth: 'Inca', g: 'yacana' }];
 ATEL.sort((a, b) => MYTHES.indexOf(a.myth) - MYTHES.indexOf(b.myth));
 export const MISSIONS = IDS.filter(id => D[id].v.some(v => v.mission)).map(id => ({ id, nom: D[id].v.find(v => v.mission).mission, objet: D[id].v.find(v => v.objet)?.objet, myth: D[id].myth }));
+export const rituelDe = id => RITS.find(r => D[r].comp === id);
 export const etsiOuvert = id => (G.col[id]?.ex || []).some(e => ver(id, e).r >= 4);           // le personnage doit être Légendaire
-const NOMS = ['Yggdra', 'Selkis92', 'Kintsugi', 'NoxAeterna', 'Brumaire', 'Oubaste', 'Camarade_Ursus', 'Ananké', 'Tlaloc_7', 'Vesper', 'Hinode', 'Ravnheim', 'Séléné', 'Q’ente', 'Marius_II'];
+export const NOMS = ['Yggdra', 'Selkis92', 'Kintsugi', 'NoxAeterna', 'Brumaire', 'Oubaste', 'Camarade_Ursus', 'Ananké', 'Tlaloc_7', 'Vesper', 'Hinode', 'Ravnheim', 'Séléné', 'Q’ente', 'Marius_II'];
 // Un adversaire se reconnaît à son Panthéon : plus il est avancé, plus son deck, ses éveils et ses points de vie sont forts.
 export const diffDe = t => Math.min(4, Math.floor((t - 1) / 2));
 export function adversaire(temple) { const g = Math.floor(Math.random() * 1e9), r = hasard(g), m = MYTHES[Math.floor(r() * 5)], P = IDS.filter(id => D[id].et && D[id].myth === m); return { nom: NOMS[Math.floor(r() * NOMS.length)], myth: m, g: P[Math.floor(r() * P.length)], av: P[Math.floor(r() * P.length)], temple, diff: diffDe(temple), graine: g }; }
@@ -96,27 +121,16 @@ export function palier(q, solo) {
   const g = gradeDe(q), k = q % 5; if (!q) return []; if (solo) return [[['sceaux', 1], ['ichor', 2 + 2 * g]], [['oboles', 30 + 20 * g]], [['ambroisie', 2 + g]], [['poussiere', 2 + g]], [['oboles', 50 + 30 * g]]][k];
   return [[['sceaux', [0, 1, 1, 1, 2, 3][g]], ['ichor', [0, 3, 5, 8, 12, 25][g]]], [['oboles', 40 + 20 * g]], [['ambroisie', 2 + g]], [['poussiere', 2 + g]], [['oboles', 60 + 30 * g]]][k];
 }
-// L'Arène s'ouvrira à un moment de l'Histoire. En attendant qu'elle existe : vaincre les cinq maîtres de l'Entraînement au niveau Roi.
-export const CLE_ARENE = 1, vaincus = () => ENTR.filter(m => (G.entr[m.id] || 0) > CLE_ARENE).length, areneOuverte = () => G.arene.max > 0 || G.arene.p > 0 || vaincus() >= ENTR.length;
+// L'Arène s'ouvre à la fin de la deuxième nuit de l'Histoire. Ceux qui y jouaient déjà gardent leur place.
+export const areneOuverte = () => ESSAI || G.arene.max > 0 || G.arene.p > 0 || !!G.hist.v.e8 || ENTR.every(m => (G.entr[m.id] || 0) > 1), etsiOuverts = () => ESSAI || !!G.hist.v.o1;
 // L'adversaire d'Arène reste le même tant qu'on ne l'a pas affronté : on ne choisit pas le plus facile.
 export function adversaireArene() { const a = G.arene; if (!a.adv) { const t = .6 * (1 + sousRang() * 9 / 29) + .4 * G.temple + (Math.random() - .5) * 3.4; a.adv = adversaire(Math.min(NIV, Math.max(1, Math.round(t)))); garder(); } return a.adv; }
 export function monter(solo) { const a = solo ? G.solo : G.arene, q = sousRang(a.p), o = {}; if (q <= a.h) return null; const de = a.h; while (a.h < q) for (const [k, n] of palier(++a.h, solo)) { G[k] += n; o[k] = (o[k] || 0) + n; } a.max = Math.max(a.max, q); garder(); return { q, solo, grade: gradeDe(q) > gradeDe(de), dons: Object.entries(o) }; }
 
-// ------------------------------------------------------------ l'Exécution (« duel » dans le code) : vingt cartes choisies dans le deck, les mêmes points de vie pour tous
-export const TEMPS = { arene: 60, duel: 30 }, DUEL = { pv: 1000, cartes: 20, persos: 12, tours: 6, avance: 2, eclats: 20 };           // secondes par tour ; six tours chacun, 4 Ferveur dès le premier ; vingt éclats forment un sceau
-export function vingt(L) {           // vingt cartes parmi quarante : une base de personnages rapides, puis les plus fortes
-  const o = [], n = { p: 0, g: 0, m: 0, a: 0, r: 0, T: 0 }, val = ([id, e]) => D[id].v[0].r * 10 + e * 8 + (D[id].et ? 6 : 0), R = [...L].sort((a, b) => val(b) - val(a)), pris = new Set();
-  const va = (f, max) => { R.forEach((c, i) => { if (o.length >= DUEL.cartes || max <= 0 || pris.has(i) || !f(c[0])) return; const d = D[c[0]], k = d.type === 'Territoire' ? 'T' : d.type === 'Rituel' ? 'r' : d.type === 'Artefact' ? 'a' : d.et >= 7 ? 'g' : d.et >= 4 ? 'm' : 'p'; if (n[k] >= { p: 20, g: 2, m: 5, a: 3, r: 2, T: 1 }[k]) return; pris.add(i); n[k]++; max--; o.push(c); }); };
-  va(id => D[id].et && D[id].et <= 3, 9); va(id => D[id].et >= 4, 6); va(id => !D[id].et, 5); va(() => true, 20); R.forEach((c, i) => { if (o.length < DUEL.cartes && !pris.has(i)) { pris.add(i); o.push(c); } }); return o;
-}
-export function duelDe(d) {           // la sélection du joueur, remise d'aplomb si le deck a changé
-  const c = {}; let t = 0; for (const id in d.duel || {}) { const q = Math.min(d.duel[id], d.c[id] || 0); if (q > 0) { c[id] = q; t += q; } } if (t === DUEL.cartes && persosDe(c) >= DUEL.persos) return c;
-  const o = {}; for (const [id] of vingt(listeDeck(d))) o[id] = (o[id] || 0) + 1; return o;
-}
-export const persosDe = c => Object.keys(c).reduce((a, id) => a + (D[id].et ? c[id] : 0), 0);
-export const listeDuel = d => { const c = duelDe(d), o = []; for (const id of IDS) for (let q = 0; q < (c[id] || 0); q++) o.push([id, G.col[id]?.ex[q] ?? 0]); return o; };
-export const adversaireDuel = () => adversaire(G.duel.serie < 3 ? 1 : G.duel.serie < 6 ? 5 : 7);
-
+// ------------------------------------------------------------ la Trinité : trois champions choisis dans la collection, un budget d'étoiles
+export const TEMPS = { arene: 60 }, ECLATS = 20, TABLES3 = [12, 18, 24];           // secondes par tour dans l'Arène ; vingt éclats forment un sceau ; étoiles de chaque table
+export const trioDe = b => (G.trin.t[b] ||= { c: [], ac: 0 });
+export const trinOuverte = () => ESSAI || G.trin.record > 0 || !!G.hist.v.r4;
 
 // ------------------------------------------------------------ temps : sceaux offerts, travaux du temple, missions du jour
 export function offrandes() { const n = Date.now(); const R = reserve(), t = attente() * MIN; if (G.sceaux >= R) { G.t0 = n; return 0; } while (G.sceaux < R && n - G.t0 >= t) { G.sceaux++; G.t0 += t; garder(); } return G.sceaux >= R ? 0 : t - (n - G.t0); }
@@ -182,12 +196,29 @@ export const ouvrables = () => { offrandes(); return Math.min(MAXI, G.sceaux + (
 export function payerSceaux(n = 1) { if (n < 1 || n > ouvrables()) return false; const p = prixSceaux(n); if (p.reserve && G.sceaux >= reserve()) G.t0 = Date.now(); G.sceaux -= p.reserve; G.oboles -= p.oboles; garder(); return true; }
 
 // ------------------------------------------------------------ récompenses d'un combat
-export function recompenser(c, gagne, { abandon, bas = 1, max = 1 } = {}) {
+export function recompenser(c, gagne, { abandon, nul } = {}) {
   const o = [], X = DIFF[c.diff]; G.stats.combats++; if (gagne) { G.stats.victoires++; avancer('victoire'); } const don = (k, n) => { if (!n || abandon) return; if (k === 'objet') G.objets[c.mission] = (G.objets[c.mission] || 0) + n; else G[k] += n; o.push([k, n]); }, oboles = n => don('oboles', gagne ? n : REG.defaite);           // un abandon ne rapporte rien
   if (c.mode === 'libre') { o.push(['maitrise', bouge(G.solo, gagne ? gainSolo(c.diff) : -perteSolo())]); oboles(X.or); if (gagne) { don('ambroisie', X.amb); if (c.entr) G.entr[c.entr] = Math.max(G.entr[c.entr] || 0, c.diff + 1); } }
-  if (c.mode === 'etsi') { oboles(X.or); if (gagne) { don('ambroisie', X.amb); if (c.diff === 4) don('objet', 1); if ((G.etsi[c.mission] || 0) <= c.diff) G.etsi[c.mission] = c.diff + 1; } }
+  if (c.mode === 'etsi') { oboles(X.or); if (gagne) { don('ambroisie', X.amb); if (c.autre) { const r = rituelDe(c.mission); if (!possede(r)) { G.col[r] = { ex: [0], d: 0 }; o.push(['carte', r]); } G.etsi[c.mission] = 6; } else { if (c.diff === 4) don('objet', 1); if ((G.etsi[c.mission] || 0) <= c.diff) G.etsi[c.mission] = c.diff + 1; } } }
   if (c.mode === 'atelier') { if (gagne) don('poussiere', X.pous); else oboles(0); }           // l'Atelier ne compte pas pour le grade
   if (c.mode === 'arene') { const a = G.arene; o.push(['gloire', bouge(a, gagne ? gainArene(c.temple) : -perteArene(c.temple))]); a.adv = null; oboles(16 + 4 * c.temple); }
-  if (c.mode === 'duel') { const d = G.duel; if (gagne) { d.serie++; d.record = Math.max(d.record, d.serie); d.e++; o.push(['eclats', 1]); } else d.serie = 0; oboles(10); if (d.e >= DUEL.eclats) { d.e -= DUEL.eclats; don('sceaux', 1); } }
+  if (c.mode === 'trinite') { const d = G.trin; if (gagne) { d.serie++; d.record = Math.max(d.record, d.serie); d.e++; o.push(['eclats', 1]); } else if (!nul) d.serie = 0; oboles(10); if (d.e >= ECLATS) { d.e -= ECLATS; don('sceaux', 1); } }
   garder(); return o;
 }
+
+// ------------------------------------------------------------ le mode essai : toutes les cartes, tous les éveils, tous les modes, des decks prêts
+export function toutOuvrir() {
+  G.nom = 'Testeur'; G.av = 'pluton'; G.temple = NIV; G.autel = 5; Object.assign(G, { oboles: 99999, ichor: 999, ambroisie: 9999, poussiere: 9999, sceaux: 10 }); G.tuto = { e: 3, vus: null, faits: {} }; G.reg = { ...G.reg };
+  for (const id of IDS) { const d = D[id], m = d.v.length - 1; G.col[id] = { ex: d.type === 'Artefact' ? [1, 2] : [m, Math.max(0, m - 1)], d: 12 }; if (d.v.some(v => v.objet)) G.objets[id] = 3; } for (const r of RITS) G.col[r] = { ex: [0], d: 0 };
+  G.decks = PRETS.map(([nom, g, c]) => { const d = { nom, g, c: {} }; for (const id of c) d.c[id] = (d.c[id] || 0) + 1; completer(d); return d; }); G.actif = 0; G.vitrine = ['pluton', 'thor', 'tsukuyomi']; G.solo.max = 0;
+}
+// Un deck par mythologie, chacun autour de son Rituel ou de ses propriétaires d'Artefact.
+const deux = l => l.flatMap(id => [id, id]), PRETS = [
+  ['Le ciel de Pluton', 'pluton', ['rituel-pluton', ...deux(['pluton', 'mercure', 'cerbere', 'enee', 'camille', 'harpie', 'pegase', 'la-louve', 'lemure', 'rameau-d-or', 'caducee-de-mercure']), 'romulus', 'romulus', 'thrudheim', 'thrudheim', 'casque-de-pluton', 'huginn', 'huginn']],
+  ['Le Nord sans marteau', 'thor', ['rituel-thor', ...deux(['thor', 'mjollnir', 'tyr', 'hervor', 'bodvar-bjarki', 'huginn', 'eikthyrnir', 'draugr', 'brynhild', 'tyrfing']), 'gleipnir', 'gram', 'sigurd', 'sigurd', 'thrudheim', 'thrudheim', 'fenrir', 'la-louve', 'la-louve']],
+  ['La soif de Sekhmet', 'sekhmet', ['rituel-sekhmet', ...deux(['sekhmet', 'fleches-de-sekhmet', 'sinouhe', 'momie', 'scarabee-sacre', 'djedi', 'imhotep', 'ammit', 'setne', 'livre-de-thot', 'bennu']), 'plume-de-maat', 'decheret', 'decheret', 'sobek', 'ankh', 'harpie', 'harpie']],
+  ['Lune et soleil', 'tsukuyomi', ['rituel-tsukuyomi', ...deux(['tsukuyomi', 'magatama', 'orihime', 'hikoboshi', 'kitsune', 'kappa', 'raiju', 'yamato-takeru', 'kusanagi', 'oni']), 'hagoromo', 'kanabo', 'abe-no-seimei', 'susanoo', 'yoru-no-osukuni', 'yoru-no-osukuni', 'huginn', 'huginn', 'jorogumo']],
+  ['Les deux visages', 'pachacamac', ['rituel-pachacamac', ...deux(['pachacamac', 'puma', 'muki', 'huatyacuri', 'yacana', 'mama-ocllo', 'inti', 'disque-de-punchao', 'amaru', 'kuntur']), 'sceptre-d-or', 'fronde-d-ayar-cachi', 'manco-capac', 'manco-capac', 'geant-de-tiwanaku', 'titicaca', 'titicaca', 'tambour-de-huatyacuri', 'ayar-cachi']],
+];
+if (ancien) { nouveauSet(ancien); garder(); } for (const id in G.col) if (!TOUTES.includes(id)) delete G.col[id];
+if (ESSAI && !G.nom) { toutOuvrir(); garder(); }
