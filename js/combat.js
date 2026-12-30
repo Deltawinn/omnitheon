@@ -52,7 +52,7 @@ export function lancerCombat({ racine, H, sat, sab, etat, moi, adv, flou, rapide
   // ce qui change les règles en ce moment : la loi d'une variante, sinon la règle de la nuit
   const phaseVue = () => V.ph && S.boss ? textes.phase?.[S.boss.n] : null, regleVue = () => S.rg ? textes.regle?.[S.rg.n] : null, loiVue = () => V.loi ? D['wi-' + V.loi].loi : null;
   function lois() { const e = q('[data-loi]'), L = loiVue(), t = (L || phaseVue() || regleVue() || [''])[0]; if (e._t === t) return; e._t = t; e.innerHTML = t ? `${ic(L ? 'eclipse' : 'horloge', 13)}<span>${t}</span>` : ''; e.classList.toggle('la', !!t); e.classList.toggle('neuve', !!L); }
-  let terrVu = null; function sol(r, tc) { const t = q('.terr'), n = r + (tc ? tc.n + tc.e : ''); if (t._n !== n) { t._n = n; t.innerHTML = tc ? mini(tc.n, tc.e, 36) : `<span class="roy" style="background-image:url(art/cadre-${r}.webp)">${ic('montagne', 20)}</span>`; const f = q('.table i'); f.style.backgroundImage = tc ? `url(art/ill/${tc.n}.webp)` : 'none'; f.classList.toggle('la', !!tc); } if (terrVu === r) return; terrVu = r; R.dataset.terr = r; q('.table img').src = `art/table-${r}.webp`; FX.decor(r); ambiance(r); }
+  let terrVu = null; function sol(r, tc) { const t = q('.terr'), n = r + (tc ? tc.n + tc.e : ''); if (t._n !== n) { t._n = n; t.innerHTML = tc ? mini(tc.n, tc.e, 36) : `<span class="roy" style="background-image:url(art/cadre-${r}.webp)">${ic('montagne', 20)}</span>`; const f = q('.table i'); f.style.backgroundImage = tc ? `url(art/ill/${tc.n}.webp?7)` : 'none'; f.classList.toggle('la', !!tc); } if (terrVu === r) return; terrVu = r; R.dataset.terr = r; q('.table img').src = `art/table-${r}.webp`; FX.decor(r); ambiance(r); }
 
   // ------------------------------------------------------------ la main
   let ordre = [];
@@ -172,6 +172,7 @@ export function lancerCombat({ racine, H, sat, sab, etat, moi, adv, flou, rapide
       case 'lien': await constellation(e.id, e.k); peindre(e.v); return;
       case 'immo': son('pierre'); dire(p, e.faible ? 'Affaibli' : 'Immobilisé'); FX.onde(p.x, p.y, { c: '#BFD4E8', r: 60 }); peindre(e.v); await dort(420); return;
       case 'statue': son('pierre'); FX.eclat(p.x, p.y, { c: ['#cfcfcf', '#8c8c8c'] }); dire(p, 'Statue'); peindre(e.v); await dort(520); return;
+      case 'invisible': if (el) { dire(p, 'Invisible'); FX.onde(p.x, p.y, { r: 70, c: '#cfd6ff' }); son('buff'); el.animate([{ opacity: 1 }, { opacity: .25 }, { opacity: 1 }], { duration: 620 * vit }); } peindre(e.v); await dort(480); return;
       case 'maudit': son('bannir'); FX.aspirer(p.x, p.y); dire(p, 'Maudit'); peindre(e.v); await dort(520); return;
       case 'tient': case 'echec': case 'piege': if (p) { dire(p, e.nom); FX.onde(p.x, p.y, { r: 70 }); son(e.t === 'tient' ? 'gemme' : 'non', 3); } peindre(e.v); await dort(560); return;
       case 'renvoi': dire(p, 'Renvoyé'); son('foudre'); FX.onde(p.x, p.y, { r: 90, c: '#fff' }); await dort(420); return;
@@ -191,7 +192,7 @@ export function lancerCombat({ racine, H, sat, sab, etat, moi, adv, flou, rapide
   // le centre et le rayon de l'éclipse dans chaque image, en part de sa largeur (et de sa hauteur pour le deuxième nombre)
   const ECL = { 'wi-pluton': [.492, .395, .225], 'wi-thor': [.546, .376, .304], 'wi-sekhmet': [.5, .385, .246], 'wi-tsukuyomi': [.504, .396, .2375], 'wi-pachacamac': [.4625, .392, .275] };
   async function eclipse(e) {
-    const d = D[e.n], y = H * .35, R0 = Math.min(122, H * .15), im = (n, [a, b, c0]) => { const w = R0 / c0, h0 = w / 1.5; return `<i class="im" style="left:${195 - a * w}px;top:${y - b * h0}px;width:${w}px;height:${h0}px;background-image:url(art/ill/${n}.webp)"></i>`; };
+    const d = D[e.n], y = H * .35, R0 = Math.min(122, H * .15), im = (n, [a, b, c0]) => { const w = R0 / c0, h0 = w / 1.5; return `<i class="im" style="left:${195 - a * w}px;top:${y - b * h0}px;width:${w}px;height:${h0}px;background-image:url(art/ill/${n}.webp?7)"></i>`; };
     const z = h(`<div class="a ecli"><div class="noir"></div><div class="om">${im(d.rit, [.5, .5, .2778])}</div><div class="lu">${rayons(195, y, 660, 30, '255,190,90', .85, H)}${im(e.n, ECL[e.n])}</div><div class="t" style="top:${y + R0 + 92}px">${d.nom}</div><div class="lo" style="top:${y + R0 + 140}px"><b>${d.loi[0]}</b><p>${d.loi[1]}</p></div></div>`);
     R.append(z); son('bannir'); await dort(900); if (mort) return; z.classList.add('jour'); FX.flash(195, y, { r: 420, d: .6, c: '#ffcf7a' }); son('dieu'); son('foudre'); FX.etoiles(195, y, { n: 70, r: 270 }); let ok; const att = new Promise(f => ok = f); z.onclick = () => ok(); await Promise.race([att, dort(e.k ? 3900 : 3200)]); if (mort) return; peindre(e.v); z.classList.add('part'); setTimeout(() => z.remove(), 260);
     const p = posU(e.u); FX.flash(p.x, p.y, { r: 150, c: '#ffcf7a' }); FX.onde(p.x, p.y, { r: 150, d: .7, c: '#ffcf7a' }); son('gros'); trembler(true); await dort(420);

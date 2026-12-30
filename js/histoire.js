@@ -181,7 +181,7 @@ export const ouvert = (id, niv = 1) => { const n = nuit(id[0]), i = +id.slice(1)
 export const prochaine = () => NUITS.find(n => !finie(n)), prochain = (n, niv = 1) => n.combats.find(c => fait(c.id) < niv);
 export const flammes = n => n.combats.filter(c => P.G.hist.f[c.id]).length;
 export const indices = () => NUITS.flatMap(n => n.combats.filter(c => c.indice && fait(c.id)).map(c => [n.pays, c.indice]));
-export const ouEnEst = () => { const n = prochaine(); return n ? n.n > 5 ? 'Le dernier combat' : `Nuit ${n.n}, ${n.pays}` : 'L’aube est revenue'; };
+export const ouEnEst = () => { const n = prochaine(); return n ? n.n > 5 ? 'Le dernier combat' : `Nuit ${n.n}, ${n.pays.replace(/^L(?=[e’])/, 'l')}` : 'L’aube est revenue'; };
 
 // ------------------------------------------------------------ préparer un combat
 const SEUIL = [[0, 0, 0], [1, .55, 300], [2, .2, 700]];           // par niveau : force en plus, part des erreurs gardées, points de vie en plus

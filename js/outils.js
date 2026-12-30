@@ -13,8 +13,9 @@ export const MYTHES = ['Égyptien', 'Inca', 'Japonais', 'Nordique', 'Romain'], I
 // IDS : ce qui sort des sceaux. RITS : les Rituels, qui se gagnent dans les missions « Et si ». TOUTES : le Codex entier. Les variantes ne sont dans aucune liste, elles sont le verso d'un Rituel.
 export const RITS = Object.keys(D).filter(i => D[i].type === 'Rituel').sort((a, b) => D[a].n - D[b].n), TOUTES = [...IDS, ...RITS];
 export const ver = (id, e = 0) => D[id].v[Math.min(e, D[id].v.length - 1)], vi = (id, e = 0) => Math.min(e, D[id].v.length - 1);
-export const grande = (id, e, w, s = '', cl = '') => `<img class="ct ${cl}" src="art/cartes/${id}-${vi(id, e)}.webp" alt="${ech(D[id].nom)}" draggable="false" style="width:${w}px;height:${(w * 1.4).toFixed(1)}px;${s}">`;
-export const mini = (id, e, w, s = '', cl = '') => `<img class="ct ${cl}" src="art/mini/${id}-${vi(id, e)}.webp" alt="${ech(D[id].nom)}" loading="lazy" draggable="false" style="width:${w}px;height:${(w * 1.4).toFixed(1)}px;${s}">`;
+// Le ?7 à la fin des adresses : le numéro de cette série d'images. Le changer quand elles sont remplacées, sinon le téléphone garde les anciennes.
+export const grande = (id, e, w, s = '', cl = '') => `<img class="ct ${cl}" src="art/cartes/${id}-${vi(id, e)}.webp?7" alt="${ech(D[id].nom)}" draggable="false" style="width:${w}px;height:${(w * 1.4).toFixed(1)}px;${s}">`;
+export const mini = (id, e, w, s = '', cl = '') => `<img class="ct ${cl}" src="art/mini/${id}-${vi(id, e)}.webp?7" alt="${ech(D[id].nom)}" loading="lazy" draggable="false" style="width:${w}px;height:${(w * 1.4).toFixed(1)}px;${s}">`;
 export const dos = (w, s = '') => `<img src="art/dos.webp" alt="" draggable="false" style="width:${w}px;height:${(w * 1.4).toFixed(1)}px;border-radius:${(w * .05).toFixed(1)}px;${s}">`;
 // Les illustrations sont en 3:2 ; REG dit où regarder (en % de l'image), pour les médaillons et pour la table. Sans repère, c'est un emblème.
 const VAR = {"bennu":{"4":"-l"},"kuntur":{"4":"-l"},"raiju":{"4":"-l"},"manco-capac":{"4":"-l","5":"-p"},"brynhild":{"4":"-l"},"romulus":{"4":"-l"},"inti":{"4":"-l","5":"-p"},"tsukuyomi":{"5":"-p"},"tyr":{"4":"-l","5":"-p"},"thor":{"5":"-p"},"mercure":{"4":"-l","5":"-p"},"griffon":{"4":"-l","5":"-p"},"fafnir":{"4":"-l"},"meduse":{"4":"-l"},"djedi":{"4":"-l"},"yamato-takeru":{"4":"-l"},"abe-no-seimei":{"4":"-l","5":"-p"},"sigurd":{"4":"-l"},"hercule":{"4":"-l","5":"-p"},"sekhmet":{"5":"-p"},"pachacamac":{"5":"-p"},"ammit":{"4":"-l"},"apophis":{"4":"-l","5":"-p"},"amaru":{"4":"-l"},"geant-de-tiwanaku":{"4":"-l","5":"-p"},"jorogumo":{"4":"-l"},"yamata-no-orochi":{"4":"-l","5":"-p"},"fenrir":{"4":"-l","5":"-p"},"jormungandr":{"4":"-l","5":"-p"},"cerbere":{"4":"-l","5":"-p"},"ayar-cachi":{"4":"-l"},"enee":{"4":"-l"},"sobek":{"4":"-l","5":"-p"},"susanoo":{"4":"-l","5":"-p"},"pluton":{"5":"-p"}};           // ce personnage a une autre illustration à cette rareté : -l pour Légendaire, -p pour Prime
@@ -22,7 +23,7 @@ const REG = {'scarabee-sacre':[50,38],'bennu':[47,36],'yacana':[49,33],'kuntur':
 // une carte dont l'illustration est posée : elle a son point de regard dans REG
 export const illustree = id => id in REG;
 const fic = (id, e) => id + (VAR[id]?.[ver(id, e).r] || ''), pct = v => `${(100 * Math.max(0, Math.min(1, v))).toFixed(1)}%`;
-export const ill = (id, e = 0) => `art/ill/${fic(id, e)}.webp`;
+export const ill = (id, e = 0) => `art/ill/${fic(id, e)}.webp?7`;
 export const fondMed = (id, e = 0) => { const f = fic(id, e), r = REG[f], c = r ? [`${pct((r[0] / 40 - .5) / 1.5)} ${pct((r[1] / 60 - .5) / .667)}`, '250%'] : ['50% 40%', '215%']; return `background-image:url(${ill(id, e)});background-position:${c[0]};background-size:${c[1]}`; };
 const fondTable = (id, e, main) => { const r = REG[fic(id, e)], q = main ? .813 : .697; return `background-image:url(${ill(id, e)})${r ? `;background-position:${pct((r[0] / 100 * 1.5 - q / 2) / (1.5 - q))} 50%` : ''}`; };
 // Une illustration qui remplit un cadre de w sur h, le visage du personnage au milieu.

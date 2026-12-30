@@ -45,7 +45,7 @@ function apprendre(id) { const L = T.lecon(id); const partir = () => aller(P.deb
      reussir: () => reussir(id) }); classe(); }
 function reussir(id) { const neuf = P.offrir(id); aller('reussie', id, neuf); }
 function classe() {
-  if (combat) combat.detruire(); clearInterval(minuteur); courant = 'ecole'; args = []; voile.innerHTML = ''; ecran.innerHTML = ''; reveiller(); const g = P.G, S = ecole.S; precharger([...new Set(S.j.flatMap(j => [...j.main, ...j.front, ...j.back].filter(Boolean).map(x => x.n)))].flatMap(n => [`art/ill/${n}.webp`, `art/cartes/${n}-0.webp`]));
+  if (combat) combat.detruire(); clearInterval(minuteur); courant = 'ecole'; args = []; voile.innerHTML = ''; ecran.innerHTML = ''; reveiller(); const g = P.G, S = ecole.S; precharger([...new Set(S.j.flatMap(j => [...j.main, ...j.front, ...j.back].filter(Boolean).map(x => x.n)))].flatMap(n => [`art/ill/${n}.webp?7`, `art/cartes/${n}-0.webp?7`]));
   combat = lancerCombat({ racine: ecran, H: A.H, sat, sab, etat: S, moi: { nom: g.nom || 'Toi', av: g.av || 'la-louve' }, adv: T.FLAVIA, flou: 0, rapide: g.reg.rapide, regles, guide: ecole.maitre, sauver: s => { ecole.S = s; }, quitter: ecole.partir, compter: a => { if (a.t === 'lien' && !g.liens.includes(a.id)) { g.liens.push(a.id); P.garder(); return true; } return false; }, aider: () => '', fini: () => ecole.maitre.finir() });
 }
 const visiter = () => { aller('accueil'); montre([...T.VISITE, T.PROFIL], () => { P.G.tuto.faits.visite = 1; P.garder(); aller('tutoriel'); }, () => aller('tutoriel')); };
@@ -58,7 +58,7 @@ function combattre(c) {
   g.combat = { c, S }; P.garder(); reprendre();
 }
 function reprendre() {
-  const { c, S } = P.G.combat; if (combat) { if (combat.etat === S) P.G.combat.reste = combat.reste; combat.detruire(); } clearInterval(minuteur); courant = 'combat'; args = []; voile.innerHTML = ''; ecran.innerHTML = ''; reveiller(); const g = P.G; precharger(S.j.flatMap(j => [...new Set([...j.main, ...j.deck].map(x => x.n))]).map(n => `art/ill/${n}.webp`)); precharger(S.j[0].main.map(x => `art/cartes/${x.n}-${Math.min(x.e, D[x.n].v.length - 1)}.webp`)); precharger([...new Set(S.j.flatMap(j => [...j.main, ...j.deck].map(x => D[x.n].var)).concat(S.rg?.qui ? 'wi-' + S.rg.qui : []).filter(Boolean))].flatMap(n => [`art/ill/${n}.webp`, `art/cartes/${n}-0.webp`]));
+  const { c, S } = P.G.combat; if (combat) { if (combat.etat === S) P.G.combat.reste = combat.reste; combat.detruire(); } clearInterval(minuteur); courant = 'combat'; args = []; voile.innerHTML = ''; ecran.innerHTML = ''; reveiller(); const g = P.G; precharger(S.j.flatMap(j => [...new Set([...j.main, ...j.deck].map(x => x.n))]).map(n => `art/ill/${n}.webp?7`)); precharger(S.j[0].main.map(x => `art/cartes/${x.n}-${Math.min(x.e, D[x.n].v.length - 1)}.webp?7`)); precharger([...new Set(S.j.flatMap(j => [...j.main, ...j.deck].map(x => D[x.n].var)).concat(S.rg?.qui ? 'wi-' + S.rg.qui : []).filter(Boolean))].flatMap(n => [`art/ill/${n}.webp?7`, `art/cartes/${n}-0.webp?7`]));
   combat = lancerCombat({
     racine: ecran, H: A.H, sat, sab, etat: S, moi: { nom: g.nom, av: g.av }, adv: { nom: c.nom, av: c.av }, flou: c.flou ?? P.DIFF[c.diff].flou, rapide: g.reg.rapide, regles, textes: { regle: N.REGLE, phase: N.PHASE }, temps: P.TEMPS[c.mode] || 0, depart: g.combat.reste, sauver: (s, x) => { if (g.combat) { Object.assign(g.combat, x, { S: s }); P.garder(); } }, quitter: () => { aller(...c.retour); bulle('Ton combat t’attend dans l’onglet Jouer.'); },
     compter: (a, s) => { if (a.t === 'p') P.avancer('poser'); if (a.t === 'g') P.avancer('gardien'); if (a.t === 'lien' && !g.liens.includes(a.id)) { g.liens.push(a.id); P.avancer('lien'); return true; } return false; },
@@ -77,7 +77,7 @@ function apres(dons, c, encore) {
 // ------------------------------------------------------------ la Trinité : un duel à part, avec ses propres règles
 function affronter(c) { duel = c; duel3(); }
 function duel3(etat) {
-  if (combat) { combat.detruire(); combat = null; } guide?.arreter(); guide = null; clearInterval(minuteur); courant = 'duel3'; args = []; voile.innerHTML = ''; ecran.innerHTML = ''; reveiller(); const g = P.G, c = duel; precharger([...c.moi, ...c.lui].map(([id, e]) => `art/cartes/${id}-${Math.min(e, D[id].v.length - 1)}.webp`));
+  if (combat) { combat.detruire(); combat = null; } guide?.arreter(); guide = null; clearInterval(minuteur); courant = 'duel3'; args = []; voile.innerHTML = ''; ecran.innerHTML = ''; reveiller(); const g = P.G, c = duel; precharger([...c.moi, ...c.lui].map(([id, e]) => `art/cartes/${id}-${Math.min(e, D[id].v.length - 1)}.webp?7`));
   const neuf = !g.trin.vu; if (neuf) { g.trin.vu = 1; P.garder(); }
   combat = lancerDuel({ racine: ecran, H: A.H, sat, sab, etat, moi: { nom: g.nom || 'Toi' }, adv: { nom: c.nom }, c, rapide: g.reg.rapide, neuf: neuf && !etat, fini: (v, S, abandon) => {
     const gagne = v === 1, tour = Math.max(1, S.t - 1); if (combat) { combat.detruire(); combat = null; } if (c.mode === 'histoire') return aller('bilan', gagne, N.gagner(c, gagne, S, { abandon }), c, tour); const nul = v === .5; aller('resultat', gagne, P.recompenser(c, gagne, { abandon, nul }), { ...c, nul }, tour); } });
