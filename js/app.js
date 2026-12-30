@@ -53,8 +53,8 @@ const visiter = () => { aller('accueil'); montre([...T.VISITE, T.PROFIL], () => 
 // ------------------------------------------------------------ les combats
 function combattre(c) {
   const g = P.G, H = c.mode === 'histoire', d = P.deck(); if (!P.jouable(d)) { bulle(`« ${ech(d.nom)} » n’est pas prêt : ${P.fautes(d)[0].toLowerCase()}.`); return aller('deck', g.actif); } if (c.mode === 'atelier') { P.jour().essais--; }
-  if (c.mode === 'arene') P.G.arene.adv = null; const D0 = P.DIFF[c.diff], pv = P.pvDepart(), pvA = H ? c.lp : c.mode === 'arene' ? P.pvDepart(c.temple) : Math.max(1500, pv + D0.lp), mien = P.listeDeck(d), L = c.miroir ? mien : P.deckAdverse({ myth: c.myth, force: c.diff, graine: c.graine, avec: c.avec }), regle = c.autre ? { n: 'autre', qui: c.mission } : c.regle || null;
-  const S = nouvelle({ graine: c.graine ^ 0x5bd1, premier: Math.random() < .5 ? 0 : 1, terr: c.terr || 'cta'[Math.floor(Math.random() * 3)], lieu: c.lieu || null, limite: regle?.n === 'barque' ? 12 : 0, regle, boss: c.boss || null, joueurs: [{ g: d.g, ge: P.meilleur(d.g), deck: mien, lp: pv, tot: c.pret ? [[c.pret, 0]] : [] }, { g: c.g, ge: Math.min([0, 0, 1, 2, 2][c.diff], D[c.g].v.length - 1), deck: L, lp: pvA, auto: 1 }] });
+  if (c.mode === 'arene') P.G.arene.adv = null; const D0 = P.DIFF[Math.floor(c.diff)], pv = c.pv || P.pvDepart(), pvA = H ? c.lp : c.mode === 'arene' ? P.pvDepart(c.temple) : Math.max(1500, pv + D0.lp), mien = P.listeDeck(d), L = c.miroir ? mien : P.deckAdverse({ myth: c.myth, force: c.diff, graine: c.graine, avec: c.avec }), regle = c.autre ? { n: 'autre', qui: c.mission } : c.regle || null;
+  const S = nouvelle({ graine: c.graine ^ 0x5bd1, premier: Math.random() < .5 ? 0 : 1, terr: c.terr || 'cta'[Math.floor(Math.random() * 3)], lieu: c.lieu || null, limite: regle?.n === 'barque' ? 12 : 0, regle, boss: c.boss || null, joueurs: [{ g: d.g, ge: P.meilleur(d.g), deck: mien, lp: pv, tot: c.pret ? [[c.pret, 0]] : [] }, { g: c.g, ge: Math.min([0, 0, 1, 2, 2][Math.floor(c.diff)], D[c.g].v.length - 1), deck: L, lp: pvA, auto: 1 }] });
   g.combat = { c, S }; P.garder(); reprendre();
 }
 function reprendre() {

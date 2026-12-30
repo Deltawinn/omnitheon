@@ -583,7 +583,7 @@ function nuit(s, k) {                    // au début de chaque tour
   if (R === 'voleur' && k === 1 && j.main.length && a.main.length) { const x = hasard(s, 0), y = hasard(s, 1); j.main.push(nue(x)); a.main.push(nue(y)); ev(s, 'echange', { k, pris: x.n, rendu: y.n }); }
   if (R === 'autre' && k === 1 && j.tours === 4) { let c = [1, 0, 2].find(z => !j.front[z]); if (c == null) { c = [0, 1, 2].sort((p, q) => vaut(s, j.front[p]) - vaut(s, j.front[q]))[0]; sacrifier(s, k, j.front[c].u); } if (s.fini == null) monde(s, k, inst(s, k, { u: 8, n: 'wi-' + s.rg.qui, e: 0 }), 'front', c); }
   if (!B?.ph) return;
-  if (B.k === k) switch (B.n) { case 'pluton': releve(s, k); break; case 'apophis': vider(s, adv, 2); break; case 'hermes': gagner(s, k, vider(s, adv, 1)); break; case 'fenrir': { const x = j.front.filter(z => z && !z.stun && !z.statue).sort((p, q) => V(q).att.at(-1)[2] + q.plus - V(p).att.at(-1)[2] - p.plus)[0]; if (x) { x.rab = 1; ev(s, 'force', { u: x.u }); } break; } }
+  if (B.k === k) switch (B.n) { case 'pluton': if (j.tours % 2) releve(s, k); break; case 'apophis': vider(s, adv, 2); break; case 'hermes': gagner(s, k, vider(s, adv, 1)); break; case 'fenrir': { const x = j.front.filter(z => z && !z.stun && !z.statue).sort((p, q) => V(q).att.at(-1)[2] + q.plus - V(p).att.at(-1)[2] - p.plus)[0]; if (x) { x.rab = 1; ev(s, 'force', { u: x.u }); } break; } }
   else if (B.n === 'susanoo') chaos(s, B.k);
 }
 function debut(s) {

@@ -85,11 +85,12 @@ export function assurer() {
   const n = f => IDS.reduce((a, id) => a + (f(D[id]) ? Math.min(2, G.col[id]?.ex.length || 0) : 0), 0), o = [], P = IDS.filter(id => D[id].et && D[id].et <= 3).sort((a, b) => (G.col[a]?.ex.length || 0) - (G.col[b]?.ex.length || 0) || D[a].v[0].r - D[b].v[0].r);
   for (const id of [...P, ...P]) { if (n(d => d.et) >= LIM.persos && n(d => d.et) + n(d => !d.et && d.type !== 'Territoire') + Math.min(3, n(d => d.type === 'Territoire')) >= LIM.cartes) break; if ((G.col[id]?.ex.length || 0) < 2) { recevoir(id); o.push(id); } } if (o.length) garder(); return o;
 }
-// Un deck pour l'ordinateur. force va de 0 à 4 : des cartes plus rares, plus souvent éveillées.
-const FORCE = [{ rare: 1, haut: 2, e: [0, 0] }, { rare: 2, haut: 3, e: [0, .1] }, { rare: 3, haut: 3, e: [0, .25] }, { rare: 5, haut: 3, e: [.2, .7] }, { rare: 6, haut: 3, e: [.5, .95] }];
+// Un deck pour l'ordinateur. force va de 0 à 4, par demis : des cartes plus rares, plus souvent éveillées. rare : combien d'Ultra Rares ou mieux ; haut : à partir de quelle rareté un seul exemplaire ; w : le goût pour les cartes rares.
+const FORCES = [{ rare: 1, haut: 2, e: [0, 0], w: -.3 }, { rare: 2, haut: 3, e: [0, .1], w: -.12 }, { rare: 3, haut: 3, e: [0, .25], w: 0 }, { rare: 5, haut: 3, e: [.2, .7], w: 0 }, { rare: 6, haut: 3, e: [.5, .95], w: .08 }];
+const forceDe = f => { const a = FORCES[Math.floor(f)], b = FORCES[Math.ceil(f)]; return a === b ? a : { rare: Math.round((a.rare + b.rare) / 2), haut: a.haut, e: a.e.map((x, i) => (x + b.e[i]) / 2), w: (a.w + b.w) / 2 }; };
 export function deckAdverse({ myth, force = 0, graine, avec = [], sans2 }) {
-  const F = FORCE[force], r = hasard(graine), k = MYTHES.indexOf(myth), autre = sans2 ? null : MYTHES[(k + 1 + Math.floor(r() * 4)) % 5], P = [], max = F.rare;
-  for (const id of IDS) { const d = D[id]; if (d.myth !== myth && d.myth !== autre) continue; const q = d.v[0].r >= F.haut ? 1 : 2; for (let i = 0; i < q; i++) P.push([id, r() + (d.myth === myth ? .35 : 0) + d.v[0].r * [-.3, -.12, 0, 0, .08][force]]); }
+  const F = forceDe(force), r = hasard(graine), k = MYTHES.indexOf(myth), autre = sans2 ? null : MYTHES[(k + 1 + Math.floor(r() * 4)) % 5], P = [], max = F.rare;
+  for (const id of IDS) { const d = D[id]; if (d.myth !== myth && d.myth !== autre) continue; const q = d.v[0].r >= F.haut ? 1 : 2; for (let i = 0; i < q; i++) P.push([id, r() + (d.myth === myth ? .35 : 0) + d.v[0].r * F.w]); }
   P.sort((a, b) => b[1] - a[1]); const L = [], n = { g: 0, T: 0, p: 0, x: 0 }, e = id => { const m = D[id].v.length - 1; if (!force) return 0; const z = r(); return Math.min(m, z < F.e[0] ? 2 : z < F.e[1] ? 1 : 0); };
   for (const id of avec) { L.push([id, force > 2 ? D[id].v.length - 1 : e(id)]); if (D[id].et) n.p++; else n.x++; if (D[id].v[0].r >= 3) n.g++; }
   for (const [id] of P) { if (L.length >= LIM.cartes) break; const d = D[id]; if (L.filter(c => c[0] === id).length >= 2 || (avec.includes(id) && d.v[0].r >= 3)) continue; if (d.type === 'Territoire' && n.T >= 2) continue; if (d.v[0].r >= 3 && n.g >= max) continue; if (!d.et && n.x >= 8) continue; if (d.et && n.p >= 23) continue; L.push([id, e(id)]); d.et ? n.p++ : n.x++; if (d.type === 'Territoire') n.T++; if (d.v[0].r >= 3) n.g++; }
