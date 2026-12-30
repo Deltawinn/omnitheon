@@ -17,7 +17,7 @@ export function lancerCombat({ racine, H, sat, sab, etat, moi, adv, flou, rapide
   racine.innerHTML = '';
   const R = h(`<div id="combat"><div class="table" style="top:${YC - 480}px"><img alt="" draggable="false"><i style="background-image:none"></i></div>
     <button class="a evt" data-main1 aria-label="Main adverse" style="left:${AH.x - 100}px;top:${top - 34}px"></button>
-    <div class="a ong adv" style="top:${top}px"><span class="n">${ech(nom[1])}</span><b class="lp" data-lp="1"></b></div>
+    <div class="a ong adv" style="top:${top}px"><span class="n"${nom[1].length > 15 ? ' style="font-size:12.5px;white-space:normal;line-height:1.05;text-align:right"' : ''}>${ech(nom[1])}</span><b class="lp" data-lp="1"></b></div>
     <button class="a rd mnu" data-menu aria-label="Menu du combat" style="left:8px;top:${YJ + 1}px">${ic('reglages', 19)}</button><div class="a ong moi" style="top:${YJ + 1}px"><span class="n">${ech(nom[0])}</span><b class="lp" data-lp="0"></b></div>
     <div class="a fer" style="top:${YJ - 8}px"><span data-res></span><span class="fvr" data-fv aria-label="Ferveur" style="width:48px;height:48px;font-size:29px;line-height:48px"></span></div>
     ${temps ? `<div class="a meche" style="top:${YC - 1}px"><i></i></div><b class="a chh" style="top:${top + 48}px"></b>` : ''}<span class="a tr" style="top:${YC - 14}px"><span></span>${temps ? '<b class="ch"></b>' : ''}</span><button class="a bt fin" style="top:${YC - 19}px">Fin du tour</button>

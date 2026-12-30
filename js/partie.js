@@ -210,7 +210,7 @@ export function recompenser(c, gagne, { abandon, nul } = {}) {
 // ------------------------------------------------------------ le mode essai : toutes les cartes, tous les éveils, tous les modes, des decks prêts
 export function toutOuvrir() {
   G.nom = 'Testeur'; G.av = 'pluton'; G.temple = NIV; G.autel = 5; Object.assign(G, { oboles: 99999, ichor: 999, ambroisie: 9999, poussiere: 9999, sceaux: 10 }); G.tuto = { e: 3, vus: null, faits: {} }; G.reg = { ...G.reg };
-  for (const id of IDS) { const d = D[id], m = d.v.length - 1; G.col[id] = { ex: d.type === 'Artefact' ? [1, 2] : [m, Math.max(0, m - 1)], d: 12 }; if (d.v.some(v => v.objet)) G.objets[id] = 3; } for (const r of RITS) G.col[r] = { ex: [0], d: 0 };
+  for (const id of IDS) { const d = D[id], m = d.v.length - 1; G.col[id] = { ex: d.type === 'Artefact' ? [1, 2] : [m, Math.max(0, m - 1)], d: 12 }; if (d.v.some(v => v.objet)) G.objets[id] = 3; } for (const r of RITS) { G.col[r] = { ex: [0], d: 0 }; G.etsi[D[r].comp] = 5; }
   G.decks = PRETS.map(([nom, g, c]) => { const d = { nom, g, c: {} }; for (const id of c) d.c[id] = (d.c[id] || 0) + 1; completer(d); return d; }); G.actif = 0; G.vitrine = ['pluton', 'thor', 'tsukuyomi']; G.solo.max = 0;
 }
 // Un deck par mythologie, chacun autour de son Rituel ou de ses propriétaires d'Artefact.
