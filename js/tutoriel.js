@@ -1,4 +1,4 @@
-// Le tutoriel : huit leçons courtes, huit combats gagnés, huit sceaux. Puis ce qu'on retrouve dans les Réglages.
+// Le tutoriel : six leçons, six sceaux, trente cartes. Deux leçons enchaînent deux combats courts. Puis ce qu'on retrouve dans les Réglages.
 import { D } from './outils.js'; import { LIENS } from './donnees.js'; import { nouvelle, dresser } from './moteur.js'; import { guider } from './guide.js';
 
 // ------------------------------------------------------------ dresser la table d'une leçon
@@ -16,9 +16,9 @@ const pose = (n, l, c, sac) => ({ main: n, case: `0${l}${c}`, ok: (a, S) => a.t 
 const x1 = c => S => S.j[1].front[c]?.pret && !S.j[1].front[c].fait ? { t: 'x', c, i: 0, cc: c, l: F } : null, p1 = (n, l, c) => S => { const x = S.j[1].main.find(z => z.n === n); return x ? { t: 'p', u: x.u, l, c, sac: [] } : null; };
 const front0 = ['[data-c="0front0"]', '[data-c="0front1"]', '[data-c="0front2"]'];
 
-// ------------------------------------------------------------ les huit leçons : chacune se termine par la défaite de Flavia
+// ------------------------------------------------------------ les huit combats d'école : chacun se termine par la défaite de Flavia
 // t : la phrase de Mercure ; t2 : ce qu'il dit une fois la carte ouverte ; coup : ce que joue Flavia, tour après tour
-export const LECONS = [
+const COMBATS = [
   { id: 'table', nom: 'La table', mot: 'Le but, invoquer, attaquer', ic: 'combat', table: () => table({ tour: 2, main: ['la-louve'], lui: [[F, 1, 'lemure', { pv: 100 }]], lp: [2000, 300] }), coup: { 3: [x1(1)] }, pas: [
     lit('Voici Flavia, ton adversaire. Fais tomber ses points de vie à zéro et tu gagnes. Les tiens sont en bas.', ['[data-lp="1"]', '[data-lp="0"]']),
     lit('La table a trois colonnes. Tes guerriers se placent ici, au front, et chacun se bat contre la colonne d’en face.', front0, { marge: 1, rond: 8 }),
@@ -39,6 +39,7 @@ export const LECONS = [
     { t: 'Assez pour frapper fort. Touche Yacana.', t2: 'Celle-ci coûte 3 et inflige 400 dégâts.', ...attaque('yacana', 0, 1, 'Boire à la source') },
     { t: 'Il te reste 2 Ferveur, et personne ne garde le centre. Termine ce combat avec le Puma.', t2: 'Attaque Flavia.', ...attaque('puma', 1, 0, 'Pas silencieux') } ] },
   { id: 'tour', nom: 'Le déroulé d’un tour', mot: 'Le début, les actions, la fin', ic: 'fintour', table: () => table({ tour: 4, moi: [[F, 1, 'kappa']], main: ['huatyacuri'], lui: [[F, 1, 'draugr'], [F, 2, 'huginn']], lp: [2000, 400] }), coup: { 5: [x1(1)] }, pas: [
+    lit('Flavia en redemande : même leçon, seconde table. Tu sais ce que paie la Ferveur, voici comment se déroule un tour.', ['[data-lp="1"]']),
     lit('Au début de ton tour, tout se fait tout seul : tu reçois ta Ferveur et tu pioches une carte.', ['[data-fv]', '[data-dk="0"]'], { rond: 12 }),
     lit('Ensuite, c’est à toi : invoquer, équiper, attaquer, déplacer. Dans l’ordre que tu veux, tant qu’il te reste de la Ferveur.', front0, { marge: 1, rond: 8 }),
     { t: 'En face du Kappa, le Draugr a 900 points de vie. À gauche, il n’y a personne. Glisse le Kappa dans la colonne de gauche.', jeton: 'kappa', case: '0front0', voir: [[1, 'draugr']], ok: a => a.t === 'b' && a.de[0] === F && a.de[1] === 1 && a.vers[0] === F && a.vers[1] === 0 },
@@ -73,21 +74,26 @@ export const LECONS = [
     lit('Un Territoire a aussi son propre effet, pour les deux joueurs, jusqu’à ce que quelqu’un en pose un autre. Touche-le quand tu veux pour le lire.', ['.terr'], { rond: 8 }),
     { t: 'Hikoboshi est chez lui maintenant. Touche-le et finis ce combat.', t2: '700 dégâts au lieu de 600 : juste ce qu’il faut.', ...attaque('hikoboshi', 1, 1, 'Charge du bœuf') } ] },
   { id: 'objets', nom: 'Les Artefacts', mot: 'Armer un personnage, et trouver le bon', ic: 'amphore', table: () => table({ tour: 6, terr: 't', moi: [[F, 0, 'bodvar-bjarki'], [F, 1, 'hervor']], main: ['tyrfing'], lui: [[F, 1, 'draugr'], [F, 2, 'kitsune']], lp: [2000, 100] }), pas: [
+    lit('Même leçon, seconde table. Tu sais changer de royaume, il te reste à armer tes personnages.', ['[data-lp="1"]']),
     lit('Cette carte n’est pas un personnage. C’est un Artefact : une arme, un bijou ou un livre sorti des mythes.', [{ main: 'tyrfing' }]),
     lit('Chaque Artefact a un propriétaire, écrit au bas de sa carte. N’importe qui peut le porter, mais dans les mains de son propriétaire, il fait plus.', [{ main: 'tyrfing' }]),
     { t: 'Tyrfing est l’épée d’Hervor. Glisse-la sur elle.', main: 'tyrfing', sur: 'hervor', ok: (a, S) => a.t === 'a' && a.ci === S.j[0].front[1]?.u },
     lit('300 dégâts de plus, et 100 encore parce que l’épée est à elle. La petite lame sur le bord de sa carte montre qu’elle est armée. Si elle quitte la table, l’Artefact part avec elle.', [{ jeton: 'hervor' }]),
     lit('Équiper un Artefact te fait aussi piocher une carte, comme poser un Territoire.', ['[data-dk="0"]'], { rond: 8 }),
     { t: 'Le Draugr a 900 PV. Touche Hervor et finis ce combat.', t2: 'Le Feu du tertre passe de 600 à 1 000 dégâts.', ...attaque('hervor', 1, 1, 'Feu du tertre') } ] },
-  { id: 'gardien', nom: 'Gardien et Ultimes', mot: 'Tes coups les plus forts, et les liens cachés', ic: 'couronne', table: () => table({ tour: 6, terr: 'a', moi: [[F, 0, 'sinouhe'], [F, 2, 'sekhmet']], main: ['momie'], lui: [[F, 0, 'huginn'], [F, 1, 'kitsune'], [F, 2, 'harpie']], lp: [2000, 700], gard: 'hercule' }), pas: [
+  { id: 'gardien', nom: 'Gardien et attaques ultimes', mot: 'Tes coups les plus forts, et les liens cachés', ic: 'couronne', table: () => table({ tour: 6, terr: 'a', moi: [[F, 0, 'sinouhe'], [F, 2, 'sekhmet']], main: ['momie'], lui: [[F, 0, 'huginn'], [F, 1, 'kitsune'], [F, 2, 'harpie']], lp: [2000, 700], gard: 'hercule' }), pas: [
     lit('Dans les mythes, certains personnages se connaissent. Réunis, ils révèlent une Constellation : un bonus gratuit. À toi de les découvrir, il y en a ' + LIENS.filter(l => l.fam !== 'Rivalité').length + '.', []),
-    lit('Sekhmet est Légendaire. Elle possède un Ultime, le coup le plus fort du jeu. Il coûte 6 Ferveur et remplace son attaque.', [{ jeton: 'sekhmet' }]),
+    lit('Sekhmet est Légendaire. Elle possède une attaque ultime, le coup le plus fort du jeu. Elle coûte 6 Ferveur et remplace son attaque.', [{ jeton: 'sekhmet' }]),
     { t: 'Tu as 7 Ferveur. Touche Sekhmet.', t2: 'Lance Le Carnage.', t3: 'Choisis une cible. Si elle tombe, Sekhmet recommence.', jeton: 'sekhmet', att: 'Le Carnage', vise: 1, ok: a => a.t === 'u' && a.c === 2 },
-    lit('Un Ultime ne sert qu’une fois par combat. Le pouvoir de ton Gardien aussi. Le voici : tu le choisis avec ton deck, et il veille hors de la table.', ['[data-gd="0"]'], { rond: 40 }),
+    lit('Une attaque ultime ne sert qu’une fois par combat. Le pouvoir de ton Gardien aussi. Le voici : tu le choisis avec ton deck, et il veille hors de la table.', ['[data-gd="0"]'], { rond: 40 }),
     { t: 'Il brille : son pouvoir est prêt. Touche Hercule.', t2: 'Lance son pouvoir.', t3: 'Donne sa force à Sinouhé.', s: '[data-gd="0"]', rond: 40, dans: '.feu [data-v="g"]', choix: ['sinouhe'], ok: a => a.t === 'g' },
     { t: 'Sinouhé inflige 500 dégâts de plus ce tour-ci, et plus personne ne protège Flavia. Termine ta dernière leçon.', t2: '700 dégâts, pour 1 Ferveur.', ...attaque('sinouhe', 0, 0, 'Duel du champion') } ] },
 ];
-export const lecon = id => LECONS.find(l => l.id === id), restantes = f => LECONS.filter(l => !f[l.id]);
+// Six leçons pour le joueur : la Ferveur se poursuit par le déroulé du tour, les Territoires par les Artefacts. Un sceau par leçon.
+const SUITE = { ferveur: 'tour', royaumes: 'objets' }, NOMS = { ferveur: ['La Ferveur et le tour', 'Ce qui paie tout, le début, la fin'], royaumes: ['Royaumes et Artefacts', 'Changer de lieu, armer un personnage'] };
+for (const l of COMBATS) { if (SUITE[l.id]) l.suite = SUITE[l.id]; if (NOMS[l.id]) [l.nom, l.mot] = NOMS[l.id]; }
+export const LECONS = COMBATS.filter(l => !Object.values(SUITE).includes(l.id));
+export const lecon = id => COMBATS.find(l => l.id === id), restantes = f => LECONS.filter(l => !f[l.id]);
 
 // Ce que le combat demande au guide : le coup de Flavia, si un geste est le bon, et quand c'est à nous.
 export function maitre({ L, passer, reussir }) {
@@ -113,10 +119,11 @@ export function maitre({ L, passer, reussir }) {
 
 // ------------------------------------------------------------ la visite du temple, puis un mot à la première ouverture de chaque page
 export const VISITE = [
-  { s: ['[data-car]'], t: 'Bienvenue dans ton temple. Ici, tu ouvres des sceaux. Un nouveau t’est offert toutes les six heures, et chaque royaume a le sien.', rond: 30, marge: 0 },
-  { s: ['.nav [data-go="codex"]'], t: 'Dans le Codex, retrouve toutes tes cartes et change tes decks.' },
+  { s: ['[data-temple]'], t: 'Bienvenue chez toi. Voici ton Panthéon : pour l’instant, un cercle de pierres. Il a dix états, et tu découvriras chacun en le bâtissant.', rond: 30, marge: 0 },
+  { s: ['.nav [data-go="sceaux"]'], t: 'Ici, tu ouvres des sceaux. Un nouveau t’est offert toutes les six heures, et chaque royaume a le sien.' },
+  { s: ['.lang'], t: 'Ta collection est dans cet onglet. Ouvre-le pour retrouver toutes tes cartes et changer tes decks, puis referme-le.', rond: 22 },
   { s: ['.nav [data-go="jouer"]'], t: 'Jouer t’ouvre l’Aventure, les Combats et l’Atelier.' },
-  { s: ['.nav [data-go="pantheon"]'], t: 'Le Panthéon est à toi. Pour l’instant, c’est un cercle de pierres. Dix états plus tard, ce sera l’Omnithéon.' },
+  { s: ['.nav [data-go="pantheon"]'], t: 'Ton Panthéon s’améliore avec des oboles. Chaque état te donne des PV et ouvre quelque chose.' },
   { s: ['.pg [data-go="missions"]'], t: 'Chaque jour, des missions et un cadeau t’attendent ici.', rond: 22 },
 ];
 export const PARTIR = { s: ['.pg [data-go="jouer"].f'], t: 'Ton deck est prêt, et toi aussi. Va livrer ton premier vrai combat.', toucher: 1, rond: 22, pose: 'content' }, PROFIL = { s: ['[data-go="profil"]'], t: 'Et si tu as un doute, toutes les leçons restent dans ton profil, sous Réglages.', rond: 26, b: 'Compris' };
@@ -139,14 +146,14 @@ export const COMPOSER = [
 // ------------------------------------------------------------ les leçons à lire
 // zones en pour cent de la carte : gauche, haut, largeur, hauteur
 export const CARTE = [
-  [[81.5, 2, 15, 12], 'Son prix', 'La Ferveur qu’il te faut pour poser la carte.'],
-  [[20.5, 8.2, 21.5, 3.4], 'Ses étoiles', 'Compte les dorées. À partir de 4, tu sacrifies un personnage pour la poser. À partir de 7, deux. À partir de 10, trois.'],
-  [[11.5, 3.8, 9, 7.2], 'Son rôle', 'Le glaive pour l’Assaut, l’étendard pour le Soutien, le bouclier pour le Gardien. C’est là qu’il est le meilleur.'],
-  [[5.5, 55.3, 89, 5.2], 'Son type et sa rareté', 'Monstre, Héros ou Divinité. De Commun à Légendaire, puis Prime : plus une carte est rare, plus elle a de pouvoirs.'],
-  [[7, 61, 86, 5.6], 'Ses attaques', 'Le rond bleu est le prix de l’attaque, le nombre rouge ses dégâts.'],
-  [[7, 67.5, 86, 12.5], 'Ses capacités', 'Elles agissent toutes seules, au moment décrit.'],
-  [[68.2, 89.3, 26.5, 7.3], 'Ses points de vie', 'À zéro, le personnage part à la défausse.'],
-  [[7.2, 90.3, 59, 6], 'En soutien', 'Ce qu’il apporte au guerrier placé devant lui.'],
+  [[2.5, 1.8, 13, 9.2], 'Son prix', 'La Ferveur qu’il te faut pour poser la carte.'],
+  [[3.8, 53, 23, 3.4], 'Ses étoiles', 'Compte les dorées. À partir de 4, tu sacrifies un personnage pour la poser. À partir de 7, deux. À partir de 10, trois.'],
+  [[3.8, 47.2, 6.5, 6], 'Son rôle', 'Le glaive pour l’Assaut, l’étendard pour le Soutien, le bouclier pour le Gardien. C’est là qu’il est le meilleur.'],
+  [[71, 53, 25.5, 3.4], 'Son type et sa rareté', 'Monstre, Héros ou Divinité. De Commun à Légendaire, puis Prime : plus une carte est rare, plus elle a de pouvoirs.'],
+  [[3.5, 57.3, 93, 8.2], 'Ses attaques', 'Le rond bleu est le prix de l’attaque, le nombre à droite ses dégâts.'],
+  [[3.5, 65.7, 93, 9], 'Ses capacités', 'Elles agissent toutes seules, au moment décrit.'],
+  [[70, 2, 27.5, 8], 'Ses points de vie', 'À zéro, le personnage part à la défausse.'],
+  [[3.5, 91.4, 84, 4.2], 'En soutien', 'Ce qu’il apporte au guerrier placé devant lui.'],
   [[0, 0, 100, 100], 'Son cadre', 'Marbre blanc pour le Royaume céleste, vert pour le Royaume terrestre, noir pour le Royaume abyssal. Le métal clair désigne les Artefacts, le métal sombre les Rituels.'],
 ];
 export const MOTS = [

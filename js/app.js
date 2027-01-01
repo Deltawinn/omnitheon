@@ -18,17 +18,21 @@ let tt; addEventListener('resize', () => { clearTimeout(tt); tt = setTimeout(tai
 
 // ------------------------------------------------------------ navigation
 function aller(nom, ...a) {
-  if (combat) { combat.detruire(); combat = null; } guide?.arreter(); guide = null; clearInterval(minuteur); FX.decor(null); if (nom !== courant) voile.querySelectorAll(':scope>:not(.bulle)').forEach(e => e.remove()); courant = nom; args = a; const e = E[nom](...a); ecran.innerHTML = ''; ecran.append(e); brancher(e); conseiller(nom);
+  if (combat) { combat.detruire(); combat = null; } guide?.arreter(); guide = null; clearInterval(minuteur); FX.decor(null); if (nom !== courant) voile.querySelectorAll(':scope>:not(.bulle)').forEach(e => e.remove()); courant = nom; jeu.dataset.e = nom; args = a; const e = E[nom](...a); ecran.innerHTML = ''; ecran.append(e); brancher(e); conseiller(nom);
 }
 function retour(v) { if (!v) return aller(P.debut() ? 'pas' : 'accueil'); const [n, ...r] = v.split(':'); aller(n, ...(['deck', 'trinite', 'trio'].includes(n) ? [+r[0]] : r)); }
-function brancher(e) { e.querySelectorAll('[data-go]').forEach(b => b.onclick ??= () => { son('tap'); aller(b.dataset.go); }); e.querySelectorAll('[data-retour]').forEach(b => b.onclick = () => { son('tap'); retour(b.dataset.retour); }); }
+function brancher(e) { e.querySelectorAll('[data-go]').forEach(b => b.onclick ??= () => { son('tap'); aller(b.dataset.go); }); e.querySelectorAll('[data-classeur]').forEach(b => b.onclick = classeur); e.querySelectorAll('[data-refermer]').forEach(b => b.onclick = refermer); e.querySelectorAll('[data-retour]').forEach(b => b.onclick = () => { son('tap'); retour(b.dataset.retour); }); }
+// La collection : un onglet qui s'ouvre par-dessus l'écran où l'on est, et se referme sur lui.
+let origine = null;
+function classeur() { if (courant === 'codex') return; son('tap'); origine = [courant, ...args]; const dessous = [...ecran.children]; guide?.arreter(); guide = null; clearInterval(minuteur); courant = 'codex'; jeu.dataset.e = 'codex'; args = []; const e = E.codex(); e.classList.add('tiroir'); ecran.append(e); brancher(e); setTimeout(() => dessous.forEach(x => x.remove()), 330); conseiller('codex'); }
+function refermer() { const [nom, ...a] = origine && E[origine[0]] && !['codex', 'decks', 'deck', 'fiche'].includes(origine[0]) ? origine : ['accueil']; origine = null; son('tap'); const dessus = ecran.lastElementChild; aller(nom, ...a); if (dessus) { dessus.classList.remove('tiroir'); dessus.classList.add('tiroir', 'sort'); dessus.style.pointerEvents = 'none'; ecran.append(dessus); setTimeout(() => dessus.remove(), 300); } }
 const fixer = (...a) => { args = a; };
 const horloge = f => { clearInterval(minuteur); minuteur = setInterval(f, 1000); };
 
 // ------------------------------------------------------------ les sceaux
 async function ouvrir(k, n = 1) {
-  if (!P.payerSceaux(n)) return aller('sceau', k); courant = 'ouverture'; voile.innerHTML = ''; reveiller();
-  await ouvrirSceau({ ecran, jeu, H: A.H, quel: k, n, tirer: () => P.tirer(k), quitter: () => aller(P.debut() ? 'pas' : 'accueil'), codex: () => aller('codex'), fin: P.debut() ? 'Continuer' : 'Accueil', encore: () => { P.offrandes(); return P.G.sceaux > 0 ? () => P.debut() ? aller('sceau', k) : ouvrir(k) : null; } });
+  if (!P.payerSceaux(n)) return aller('sceau', k); courant = 'ouverture'; jeu.dataset.e = 'ouverture'; voile.innerHTML = ''; reveiller();
+  await ouvrirSceau({ ecran, jeu, H: A.H, quel: k, n, tirer: () => P.tirer(k), quitter: () => aller(P.debut() ? 'pas' : 'sceaux'), codex: () => aller('codex'), fin: 'Continuer', encore: () => { P.offrandes(); return P.G.sceaux > 0 ? () => P.debut() ? aller('sceau', k) : ouvrir(k) : null; } });
 }
 
 // ------------------------------------------------------------ les premiers pas, puis la visite. tuto.e : 0 premiers pas, 2 visite à faire, 3 terminé
@@ -41,11 +45,11 @@ const entrer = () => aller(!P.G.nom ? 'bienvenue' : P.debut() ? 'pas' : 'accueil
 function premierDeck() { const l = P.assurer(); if (l.length) bulle(`Je complète ta collection : ${l.length > 1 ? `${l.length} cartes de plus` : 'une carte de plus'}.`); if (P.G.decks.length) return aller('deck', 0); aller('nomDeck'); }
 function finPas() { P.G.tuto.e = 2; P.G.actif = 0; P.G.t0 = Date.now(); P.garder(); son('victoire'); aller('accueil'); }
 // une leçon jouée sur la table
-function apprendre(id) { const L = T.lecon(id); const partir = () => aller(P.debut() ? 'pas' : 'tutoriel'); ecole = { L, S: L.table(), partir }; ecole.maitre = T.maitre({ L, passer: P.debut() ? null : partir,           // les premiers pas ne se passent pas : le jeu ne s'ouvre qu'après les huit leçons
-     reussir: () => reussir(id) }); classe(); }
+function apprendre(id, tete = id) { const L = T.lecon(id); const partir = () => aller(P.debut() ? 'pas' : 'tutoriel'); ecole = { L, S: L.table(), partir }; ecole.maitre = T.maitre({ L, passer: P.debut() ? null : partir,           // les premiers pas ne se passent pas : le jeu ne s'ouvre qu'après les six leçons
+     reussir: () => L.suite ? apprendre(L.suite, tete) : reussir(tete) }); classe(); }           // une leçon en deux combats : le second s'enchaîne, le sceau vient à la fin
 function reussir(id) { const neuf = P.offrir(id); aller('reussie', id, neuf); }
 function classe() {
-  if (combat) combat.detruire(); clearInterval(minuteur); courant = 'ecole'; args = []; voile.innerHTML = ''; ecran.innerHTML = ''; reveiller(); const g = P.G, S = ecole.S; precharger([...new Set(S.j.flatMap(j => [...j.main, ...j.front, ...j.back].filter(Boolean).map(x => x.n)))].flatMap(n => [`art/ill/${n}.webp?7`, `art/cartes/${n}-0.webp?7`]));
+  if (combat) combat.detruire(); clearInterval(minuteur); courant = 'ecole'; jeu.dataset.e = 'ecole'; args = []; voile.innerHTML = ''; ecran.innerHTML = ''; reveiller(); const g = P.G, S = ecole.S; precharger([...new Set(S.j.flatMap(j => [...j.main, ...j.front, ...j.back].filter(Boolean).map(x => x.n)))].flatMap(n => [`art/ill/${n}.webp?8`, `art/cartes/${n}-0.webp?8`]));
   combat = lancerCombat({ racine: ecran, H: A.H, sat, sab, etat: S, moi: { nom: g.nom || 'Toi', av: g.av || 'la-louve' }, adv: T.FLAVIA, flou: 0, rapide: g.reg.rapide, regles, guide: ecole.maitre, sauver: s => { ecole.S = s; }, quitter: ecole.partir, compter: a => { if (a.t === 'lien' && !g.liens.includes(a.id)) { g.liens.push(a.id); P.garder(); return true; } return false; }, aider: () => '', fini: () => ecole.maitre.finir() });
 }
 const visiter = () => { aller('accueil'); montre([...T.VISITE, T.PROFIL], () => { P.G.tuto.faits.visite = 1; P.garder(); aller('tutoriel'); }, () => aller('tutoriel')); };
@@ -59,7 +63,7 @@ function combattre(c) {
   g.combat = { c, S }; P.garder(); reprendre();
 }
 function reprendre() {
-  const { c, S } = P.G.combat; if (combat) { if (combat.etat === S) P.G.combat.reste = combat.reste; combat.detruire(); } clearInterval(minuteur); courant = 'combat'; args = []; voile.innerHTML = ''; ecran.innerHTML = ''; reveiller(); const g = P.G; precharger(S.j.flatMap(j => [...new Set([...j.main, ...j.deck].map(x => x.n))]).map(n => `art/ill/${n}.webp?7`)); precharger(S.j[0].main.map(x => `art/cartes/${x.n}-${Math.min(x.e, D[x.n].v.length - 1)}.webp?7`)); precharger([...new Set(S.j.flatMap(j => [...j.main, ...j.deck].map(x => D[x.n].var)).concat(S.rg?.qui ? 'wi-' + S.rg.qui : []).filter(Boolean))].flatMap(n => [`art/ill/${n}.webp?7`, `art/cartes/${n}-0.webp?7`]));
+  const { c, S } = P.G.combat; if (combat) { if (combat.etat === S) P.G.combat.reste = combat.reste; combat.detruire(); } clearInterval(minuteur); courant = 'combat'; jeu.dataset.e = 'combat'; args = []; voile.innerHTML = ''; ecran.innerHTML = ''; reveiller(); const g = P.G; precharger(S.j.flatMap(j => [...new Set([...j.main, ...j.deck].map(x => x.n))]).map(n => `art/ill/${n}.webp?8`)); precharger(S.j[0].main.map(x => `art/cartes/${x.n}-${Math.min(x.e, D[x.n].v.length - 1)}.webp?8`)); precharger([...new Set(S.j.flatMap(j => [...j.main, ...j.deck].map(x => D[x.n].var)).concat(S.rg?.qui ? 'wi-' + S.rg.qui : []).filter(Boolean))].flatMap(n => [`art/ill/${n}.webp?8`, `art/cartes/${n}-0.webp?8`]));
   combat = lancerCombat({
     racine: ecran, H: A.H, sat, sab, etat: S, moi: { nom: g.nom, av: g.av }, adv: { nom: c.nom, av: c.av }, flou: c.flou ?? P.DIFF[c.diff].flou, rapide: g.reg.rapide, regles, textes: { regle: N.REGLE, phase: N.PHASE }, temps: P.TEMPS[c.mode] || 0, depart: g.combat.reste, sauver: (s, x) => { if (g.combat) { Object.assign(g.combat, x, { S: s }); P.garder(); } }, quitter: () => { aller(...c.retour); bulle('Ton combat t’attend dans l’onglet Jouer.'); },
     compter: (a, s) => { if (a.t === 'p') P.avancer('poser'); if (a.t === 'g') P.avancer('gardien'); if (a.t === 'lien' && !g.liens.includes(a.id)) { g.liens.push(a.id); P.avancer('lien'); return true; } return false; },
@@ -78,12 +82,12 @@ function apres(dons, c, encore) {
 // ------------------------------------------------------------ la Trinité : un duel à part, avec ses propres règles
 function affronter(c) { duel = c; duel3(); }
 function duel3(etat) {
-  if (combat) { combat.detruire(); combat = null; } guide?.arreter(); guide = null; clearInterval(minuteur); courant = 'duel3'; args = []; voile.innerHTML = ''; ecran.innerHTML = ''; reveiller(); const g = P.G, c = duel; precharger([...c.moi, ...c.lui].map(([id, e]) => `art/cartes/${id}-${Math.min(e, D[id].v.length - 1)}.webp?7`));
+  if (combat) { combat.detruire(); combat = null; } guide?.arreter(); guide = null; clearInterval(minuteur); courant = 'duel3'; jeu.dataset.e = 'duel3'; args = []; voile.innerHTML = ''; ecran.innerHTML = ''; reveiller(); const g = P.G, c = duel; precharger([...c.moi, ...c.lui].map(([id, e]) => `art/cartes/${id}-${Math.min(e, D[id].v.length - 1)}.webp?8`));
   const neuf = !g.trin.vu; if (neuf) { g.trin.vu = 1; P.garder(); }
   combat = lancerDuel({ racine: ecran, H: A.H, sat, sab, etat, moi: { nom: g.nom || 'Toi' }, adv: { nom: c.nom }, c, rapide: g.reg.rapide, neuf: neuf && !etat, fini: (v, S, abandon) => {
     const gagne = v === 1, tour = Math.max(1, S.t - 1); if (combat) { combat.detruire(); combat = null; } if (c.mode === 'histoire') return aller('bilan', gagne, N.gagner(c, gagne, S, { abandon }), c, tour); const nul = v === .5; aller('resultat', gagne, P.recompenser(c, gagne, { abandon, nul }), { ...c, nul }, tour); } });
 }
 
-window.__A = A; Object.assign(A, { affronter, triangle, ouEnEst: N.ouEnEst, entrer, apprendre, reussir, premierDeck, finPas, visiter, aller, fixer, horloge, combattre, ouvrir, apres, reprendre }); relier(A); Object.defineProperty(A, 'combat', { get: () => combat });
+window.__A = A; Object.assign(A, { affronter, triangle, ouEnEst: N.ouEnEst, entrer, apprendre, reussir, premierDeck, finPas, visiter, aller, fixer, horloge, combattre, ouvrir, apres, reprendre }); relier(A); Object.defineProperty(A, 'combat', { get: () => combat }); Object.defineProperty(A, 'ecole', { get: () => ecole });
 addEventListener('pointerdown', reveiller, { passive: true }); addEventListener('touchend', reveiller, { passive: true }); document.addEventListener('visibilitychange', () => { if (document.hidden) ambiance(null); }); document.addEventListener('contextmenu', e => e.preventDefault()); document.addEventListener('gesturestart', e => e.preventDefault());
 couper(!P.G.reg.son); musique(P.G.reg.musique); P.jour(); taille(true); try { if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { }); } catch { }
